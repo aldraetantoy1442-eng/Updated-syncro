@@ -1,0 +1,100 @@
+<ion-content class="profile-content">
+  <div class="profile-page">
+    <nav class="mobile-app-bar app-page-header app-topbar" aria-label="Main navigation">
+      <ion-menu-button aria-label="Open menu">
+        <ion-icon slot="icon-only" name="menu-outline"></ion-icon>
+      </ion-menu-button>
+      <span class="mobile-brand syncro-brand" aria-label="Syncro">
+        <ion-icon name="sync-outline" aria-hidden="true"></ion-icon>
+        <span>Syncro</span>
+      </span>
+      <ion-button fill="clear" color="light" [routerLink]="notificationsUrl" aria-label="Notifications">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+      </ion-button>
+    </nav>
+
+    <header class="page-heading app-page-heading">
+      <ion-menu-button aria-label="Open menu">
+        <ion-icon slot="icon-only" name="menu-outline"></ion-icon>
+      </ion-menu-button>
+      <ion-button fill="clear" color="dark" [routerLink]="backUrl" aria-label="Back to dashboard">
+        <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+      <div>
+        <h1>My profile</h1>
+        <p>Manage your personal details and sign-in credentials</p>
+      </div>
+    </header>
+
+    <div class="loading-state" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <main class="profile-layout" *ngIf="!loading">
+      <aside class="profile-summary">
+        <div class="avatar-wrap">
+          <ion-avatar class="profile-avatar" *ngIf="avatarPreview || avatarUrl; else noAvatar">
+            <img [src]="avatarPreview || avatarUrl" alt="Profile photo" />
+          </ion-avatar>
+          <ng-template #noAvatar>
+            <div class="profile-avatar placeholder">{{ (fullName.charAt(0) || 'S').toUpperCase() }}</div>
+          </ng-template>
+        </div>
+
+        <h2>{{ fullName }}</h2>
+        <p class="summary-role">{{ role }}</p>
+
+        <div class="summary-details">
+          <div><span>Username</span><strong>{{ username }}</strong></div>
+          <div><span>School / department</span><strong>{{ departmentName || '—' }}</strong></div>
+        </div>
+
+        <label class="photo-picker" for="profile-photo">
+          <ion-icon name="camera-outline"></ion-icon>
+          <span>Change photo</span>
+        </label>
+        <input class="photo-input" id="profile-photo" type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="onAvatarSelected($event)" [disabled]="isSaving" />
+        <small class="photo-help">JPG, PNG, GIF, or WebP up to 2 MB</small>
+      </aside>
+
+      <section class="profile-editor">
+        <h2>Personal details</h2>
+
+        <div class="field-group">
+          <ion-label>Display name</ion-label>
+          <ion-input [(ngModel)]="fullName" autocomplete="name"></ion-input>
+        </div>
+
+        <div class="profile-fields-row">
+          <div class="field-group">
+            <ion-label>Username</ion-label>
+            <ion-input [(ngModel)]="username" autocomplete="username"></ion-input>
+          </div>
+          <div class="field-group">
+            <ion-label>Email address</ion-label>
+            <ion-input [(ngModel)]="email" type="email" autocomplete="email"></ion-input>
+          </div>
+        </div>
+
+        <p class="save-error" *ngIf="saveError" role="alert">{{ saveError }}</p>
+
+        <div class="editor-actions">
+          <ion-button fill="outline" color="medium" (click)="changePassword()">
+            <ion-icon name="key-outline" slot="start"></ion-icon>
+            Change password
+          </ion-button>
+          <ion-button color="success" (click)="saveProfile()" [disabled]="isSaving">
+            <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
+            <ion-icon *ngIf="!isSaving" name="checkmark-outline" slot="start"></ion-icon>
+            {{ isSaving ? 'Saving...' : 'Save changes' }}
+          </ion-button>
+        </div>
+
+        <ion-button class="logout-button" fill="clear" color="danger" (click)="logout()">
+          <ion-icon name="log-out-outline" slot="start"></ion-icon>
+          Log out
+        </ion-button>
+      </section>
+    </main>
+  </div>
+</ion-content>

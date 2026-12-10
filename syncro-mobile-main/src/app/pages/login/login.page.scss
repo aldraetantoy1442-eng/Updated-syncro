@@ -1,0 +1,162 @@
+.login-container {
+  display: flex;
+
+  width: 100%;
+  height: 100vh;
+}
+
+/* LEFT SIDE */
+.login-form {
+  width: 35%;
+
+  background: #f5f5f5;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.form-wrapper {
+  width: 80%;
+  max-width: 350px;
+}
+
+/* LOGO */
+.logo {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  font-size: 38px;
+  font-weight: bold;
+
+  color: #184b1d;
+
+  margin-bottom: 50px;
+
+  text-align: center;
+}
+
+.account-request-notice {
+  margin: -28px 0 20px;
+  padding: 12px 16px;
+  border: 1px solid #b6effb;
+  border-radius: 6px;
+  background: #cff4fc;
+  color: #055160;
+  line-height: 1.5;
+}
+
+/* INPUTS */
+.input-item {
+  margin-bottom: 20px;
+
+  border: 1px solid #ddd;
+  border-radius: 10px;
+
+  --background: white;
+  --padding-start: 10px;
+
+  height: 56px;
+}
+
+.password-visibility-toggle {
+  --color: #6b7280;
+  --padding-start: 8px;
+  --padding-end: 8px;
+  margin: 0;
+}
+
+.password-visibility-toggle ion-icon {
+  font-size: 20px;
+}
+
+/* LOGIN BUTTON */
+.login-btn {
+  margin-top: 20px;
+
+  --background: var(--syncro-green);
+  --background-hover: var(--syncro-green-dark);
+
+  --border-radius: 10px;
+
+  height: 52px;
+
+  font-size: 16px;
+  font-weight: bold;
+
+  letter-spacing: 0;
+}
+
+/* TEXT */
+.forgot {
+  text-align: center;
+
+  margin-top: 22px;
+  margin-bottom: 12px;
+
+  color: gray;
+
+  font-size: 15px;
+}
+
+/* CREATE ACCOUNT */
+.create-account-container {
+  width: 100%;
+
+  display: flex;
+  justify-content: center;
+}
+
+.create-account-link {
+  color: #2563eb;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  text-align: center;
+
+  letter-spacing: 0.5px;
+}
+
+/* RIGHT SIDE IMAGE */
+.image-side {
+  width: 65%;
+
+  background-image: url('/assets/login-bg.jpg');
+
+  background-size: cover;
+  background-position: center;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+
+  .login-container {
+    flex-direction: column;
+  }
+
+  .login-form {
+    width: 100%;
+    height: 100%;
+
+    position: absolute;
+    z-index: 2;
+
+    background: rgba(255,255,255,0.92);
+  }
+
+  .image-side {
+    width: 100%;
+    height: 100%;
+  }
+
+  .form-wrapper {
+    width: 85%;
+  }
+
+  .logo {
+    font-size: 34px;
+  }
+}

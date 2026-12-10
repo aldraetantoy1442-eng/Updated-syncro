@@ -1,0 +1,244 @@
+.page {
+  --background: #f9fafb;
+}
+
+.header {
+  background: linear-gradient(135deg, var(--syncro-green-dark) 0%, var(--syncro-green) 100%);
+  color: white;
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.header p {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.container {
+  padding: 16px;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 15px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+label {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+small {
+  display: block;
+  margin-top: 8px;
+  color: var(--ion-color-medium);
+  font-size: 12px;
+}
+
+.chips {
+  display: flex;
+  gap: 10px;
+}
+
+.chips button {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(229,231,235,1);
+  background: white;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chips button.active {
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  border-color: var(--ion-color-primary);
+}
+
+.decision-chips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.decision-chips button {
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid rgba(229,231,235,1);
+  background: white;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.approve-chip.active {
+  border-color: #16a34a;
+  background-color: rgba(22, 163, 74, 0.06);
+  color: #16a34a;
+}
+
+.reject-chip.active {
+  border-color: var(--ion-color-danger);
+  background-color: rgba(239,68,68,0.06);
+  color: var(--ion-color-danger);
+}
+
+.generate-btn {
+  margin-bottom: 12px;
+  --background: var(--ion-color-secondary);
+  color: var(--ion-color-secondary-contrast);
+}
+
+.submit-review-btn {
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.actions ion-button {
+  flex: 1;
+  min-height: 42px;
+  margin: 0;
+  font-weight: 600;
+  --border-radius: 9px;
+}
+
+.actions ion-button[fill="outline"] {
+  --border-width: 2px;
+  --border-color: #15803d;
+  --color: #15803d;
+}
+
+.actions .submit-review-btn {
+  --background: #16a34a;
+  --background-hover: #15803d;
+  --color: #fff;
+  box-shadow: 0 2px 5px rgba(22, 163, 74, 0.25);
+}
+
+.actions .submit-review-btn.reject-action {
+  --background: var(--ion-color-danger);
+  --background-hover: var(--ion-color-danger-shade);
+  box-shadow: 0 2px 5px rgba(239, 68, 68, 0.2);
+}
+
+.department-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.department-actions ion-button {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  --background: #fff;
+  --border-width: 1px;
+  --border-radius: 4px;
+  --padding-start: 4px;
+  --padding-end: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: normal;
+  text-align: center;
+}
+
+.department-actions ion-button::part(native) {
+  white-space: normal;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.approve-post-action {
+  --border-color: #4cae89;
+  --color: #3c9b76;
+}
+
+.revision-post-action {
+  --border-color: #e8c85b;
+  --color: #d3ad33;
+}
+
+.reject-post-action {
+  --border-color: #e87979;
+  --color: #d76363;
+}
+
+.caption-evaluate-action {
+  margin: 16px 0 0;
+  --border-color: var(--syncro-green, #15803d);
+  --color: var(--syncro-green, #15803d);
+  --border-radius: 7px;
+  font-weight: 600;
+}
+
+.caption-evaluate-action::part(native) {
+  white-space: normal;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.feedback-card ion-textarea {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  --background: transparent;
+  font-size: 14px;
+}
+
+.info-text {
+  color: var(--ion-color-medium);
+  font-size: 13px;
+  margin: 8px 0 16px 0;
+  line-height: 1.5;
+}
+
+.posted-btn {
+  margin-top: 8px;
+
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .actions {
+    gap: 8px;
+  }
+
+  .actions ion-button {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .department-actions {
+    grid-template-columns: 1fr;
+  }
+}

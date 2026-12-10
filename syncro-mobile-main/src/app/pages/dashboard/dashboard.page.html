@@ -1,0 +1,241 @@
+<ion-content [fullscreen]="true" class="organization-dashboard">
+
+  <div class="page">
+
+    <!-- HEADER -->
+    <div class="header">
+
+      <div class="top">
+
+        <ion-menu-button>
+          <ion-icon slot="icon-only" name="menu-outline"></ion-icon>
+        </ion-menu-button>
+
+        <span class="syncro-brand" aria-label="Syncro">
+          <ion-icon name="sync-outline" aria-hidden="true"></ion-icon>
+          <span>Syncro</span>
+        </span>
+
+        <ion-button fill="clear" color="light" routerLink="/tabs/notifications" aria-label="Notifications">
+          <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+        </ion-button>
+
+      </div>
+
+      
+
+      <h1>Hello👋</h1>
+
+      <p>Here’s what’s happening today.</p>
+
+    </div>
+    <!-- STATS -->
+<div class="stats-grid">
+
+  <!-- TOTAL -->
+  <div class="stat-card">
+
+    <div class="stat-top">
+
+      <span>Total Submissions</span>
+
+      <ion-icon
+        name="document-outline"
+        class="blue"
+      ></ion-icon>
+
+    </div>
+
+    <h1>{{ totalSubmissions }}</h1>
+
+  </div>
+
+  <!-- PENDING -->
+  <div class="stat-card">
+
+    <div class="stat-top">
+
+      <span>Awaiting Your Review</span>
+
+      <ion-icon
+        name="hourglass-outline"
+        class="yellow"
+      ></ion-icon>
+
+    </div>
+
+    <h1>{{ awaitingReview }}</h1>
+
+  </div>
+
+  <!-- PAIR -->
+  <div class="stat-card">
+
+    <div class="stat-top">
+
+      <span>With PAIR</span>
+
+      <ion-icon
+        name="time-outline"
+        class="gray"
+      ></ion-icon>
+
+    </div>
+
+    <h1>{{ withPair }}</h1>
+
+  </div>
+
+  <!-- APPROVED -->
+  <div class="stat-card">
+
+    <div class="stat-top">
+
+      <span>Approved</span>
+
+      <ion-icon
+        name="checkmark-circle"
+        class="green"
+      ></ion-icon>
+
+    </div>
+
+    <h1>{{ approved }}</h1>
+
+  </div>
+
+</div>
+
+    <!-- SECTION HEADER -->
+    <div class="section-row">
+
+      <span class="section-title">
+        Recent Submissions
+      </span>
+
+      <!-- SEE ALL BUTTON -->
+      <a
+        class="see-all-btn"
+        routerLink="/tabs/all-submissions"
+        routerDirection="forward"
+        aria-label="See all submissions"
+      >
+
+        <span>See All</span>
+
+        <ion-icon name="arrow-forward-outline"></ion-icon>
+
+      </a>
+
+    </div>
+
+<!-- POSTS -->
+<div
+  *ngFor="let post of posts.slice(0,3)"
+  class="recent-card"
+  (click)="viewSubmissionDetails(post)"
+>
+
+  <!-- STATUS LINE -->
+  <div
+    class="status-line"
+    [ngClass]="{
+      'pending-line': getStatus(post) === 'pending',
+      'review-line': getStatus(post) === 'in_review' || getStatus(post) === 'submitted',
+      'approved-line': getStatus(post) === 'approved',
+      'rejected-line': getStatus(post) === 'rejected'
+    }"
+  ></div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- CAPTION -->
+    <strong class="caption">
+
+      {{
+        post.original_caption ||
+        post.enhanced_caption ||
+        'No caption'
+      }}
+
+    </strong>
+
+    <!-- META -->
+    <div class="meta">
+
+      <!-- PENDING -->
+      <ion-badge
+        color="warning"
+        *ngIf="getStatus(post) === 'pending'"
+      >
+        Pending
+      </ion-badge>
+
+      <!-- REVIEW -->
+      <ion-badge
+        color="primary"
+        *ngIf="getStatus(post) === 'in_review' || getStatus(post) === 'submitted'"
+      >
+        Reviewing
+      </ion-badge>
+
+      <!-- APPROVED -->
+      <ion-badge
+        color="success"
+        *ngIf="getStatus(post) === 'approved'"
+      >
+        Approved
+      </ion-badge>
+
+      <ion-badge
+        color="danger"
+        *ngIf="getStatus(post) === 'rejected'"
+      >
+        Rejected
+      </ion-badge>
+
+      <div class="submission-dates">
+        <span class="date">
+          Submitted: {{
+            post.submitted_at || post.created_at
+              ? ((post.submitted_at || post.created_at) | date:'MMM d, y • h:mm a')
+              : 'Unavailable'
+          }}
+        </span>
+        <span class="date">
+          Desired post: {{
+            post.desired_post_at
+              ? (post.desired_post_at | date:'MMM d, y • h:mm a')
+              : 'Immediate / Not specified'
+          }}
+        </span>
+      </div>
+
+    </div>
+
+    <!-- WORKFLOW -->
+    <div class="workflow-chip">
+
+      <ion-icon
+        name="checkmark-circle-outline"
+      ></ion-icon>
+
+      Submitted Successfully
+
+    </div>
+
+  </div>
+
+  <!-- VIEW BUTTON -->
+  <div
+    class="eye-btn"
+  >
+
+    <ion-icon
+      name="arrow-forward-outline"
+    ></ion-icon>
+
+  </div>
+
+</div>

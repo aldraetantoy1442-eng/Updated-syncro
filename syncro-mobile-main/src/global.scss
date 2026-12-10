@@ -1,0 +1,345 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* Disabled dark theme palettes so the app appearance stays the same
+	regardless of the OS/browser `prefers-color-scheme` setting. */
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+/* @import "@ionic/angular/css/palettes/dark.system.css"; */
+
+/* bottom tab styles moved to the page-local stylesheet */
+
+:root {
+  --syncro-font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --syncro-control-radius: 10px;
+}
+
+.syncro-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.syncro-brand ion-icon {
+  flex: 0 0 auto;
+  color: inherit;
+  font-size: 1.15em;
+}
+
+ion-content:not(.organization-dashboard) {
+  --background: #f5f7fb;
+  --ion-font-family: var(--syncro-font-family);
+  font-family: var(--syncro-font-family);
+}
+
+ion-content:not(.organization-dashboard) ion-button {
+  --border-radius: var(--syncro-control-radius);
+  font-family: var(--syncro-font-family);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-content:not(.organization-dashboard) ion-button[color="success"],
+ion-content:not(.organization-dashboard) ion-button[color="primary"] {
+  --background: var(--syncro-green);
+  --background-hover: var(--syncro-green-dark);
+  --background-activated: var(--syncro-green-dark);
+  --color: #ffffff;
+}
+
+ion-content:not(.organization-dashboard) .app-page-header.app-page-header,
+ion-header.app-page-header {
+  box-sizing: border-box;
+  min-height: 72px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, var(--syncro-green-dark), var(--syncro-green));
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(21, 128, 61, 0.16);
+}
+
+ion-content .app-topbar,
+ion-content.organization-dashboard .top {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+ion-content .app-topbar > .syncro-brand,
+ion-content.organization-dashboard .top > .syncro-brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  justify-content: center;
+  pointer-events: none;
+}
+
+ion-content:not(.organization-dashboard) .app-topbar > span {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+ion-content:not(.organization-dashboard) .app-topbar > ion-icon {
+  color: #ffffff;
+  font-size: 22px;
+}
+
+ion-content:not(.organization-dashboard) .app-topbar ion-menu-button,
+ion-content:not(.organization-dashboard) .app-topbar ion-button {
+  --color: #ffffff;
+  color: #ffffff;
+  margin: 0;
+}
+
+ion-content:not(.organization-dashboard) .app-page-title {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.15rem, 4vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+ion-content:not(.organization-dashboard) .app-page-heading h1,
+ion-content:not(.organization-dashboard) .app-section-title {
+  margin: 0;
+  color: #111827;
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+ion-content:not(.organization-dashboard) .app-page-heading p {
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+ion-header.app-page-header ion-toolbar {
+  --background: transparent;
+  --color: #ffffff;
+  --min-height: 48px;
+}
+
+ion-header.app-page-header ion-title,
+ion-header.app-page-header ion-button {
+  color: #ffffff;
+  font-family: var(--syncro-font-family);
+  font-weight: 700;
+}
+
+ion-content:not(.organization-dashboard) ion-tab-button {
+  font-family: var(--syncro-font-family);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+ion-modal.caption-editor-overlay {
+  --width: min(94vw, 520px);
+  --height: min(88vh, 620px);
+  --border-radius: 14px;
+}
+
+ion-modal.caption-editor-overlay::part(content) {
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.caption-editor-header ion-toolbar {
+  --background: linear-gradient(135deg, var(--syncro-green-dark), var(--syncro-green));
+  --color: #ffffff;
+  --min-height: 64px;
+}
+
+.caption-editor-header ion-title,
+.caption-editor-header ion-button {
+  color: #ffffff;
+  font-family: var(--syncro-font-family);
+  font-weight: 700;
+}
+
+.caption-editor-modal {
+  --background: #f9fafb;
+}
+
+.caption-editor-modal .container {
+  padding: 16px;
+}
+
+.caption-editor-modal .card {
+  margin-bottom: 15px;
+  padding: 15px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.caption-editor-modal label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.caption-editor-modal small {
+  display: block;
+  margin-top: 8px;
+  color: var(--ion-color-medium);
+  font-size: 12px;
+}
+
+.caption-editor-modal ion-textarea {
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  --background: #ffffff;
+  border: 1px solid #d5e0da;
+  border-radius: 8px;
+}
+
+.caption-save-action {
+  margin-top: 16px;
+  --background: var(--syncro-green);
+  --background-hover: var(--syncro-green-dark);
+  --color: #ffffff;
+}
+
+ion-modal.revision-request-overlay {
+  --width: min(96vw, 460px);
+  --height: min(88vh, 420px);
+  --border-radius: 12px;
+}
+
+ion-modal.revision-request-overlay::part(content) {
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.revision-modal-header ion-toolbar {
+  --background: linear-gradient(135deg, var(--syncro-green-dark), var(--syncro-green));
+  --color: #ffffff;
+  --min-height: 64px;
+}
+
+.revision-modal-header ion-title,
+.revision-modal-header ion-button {
+  color: #ffffff;
+  font-family: var(--syncro-font-family);
+  font-weight: 700;
+}
+
+.revision-modal-content {
+  --background: #ffffff;
+}
+
+.revision-modal-content .container {
+  padding: 16px;
+}
+
+.revision-description {
+  margin: 8px 0 16px;
+  color: var(--ion-color-medium-shade);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.revision-modal-content .card {
+  padding: 14px;
+  border: 1px solid #d5e0da;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.revision-modal-content label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.revision-modal-content ion-textarea {
+  min-height: 100px;
+  --background: #ffffff;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  border: 1px solid #8da99a;
+  border-radius: 8px;
+}
+
+.revision-modal-footer {
+  padding: 12px 16px;
+  background: var(--syncro-green-dark);
+}
+
+.revision-modal-footer::before {
+  display: none;
+}
+
+.revision-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.revision-modal-actions ion-button {
+  min-height: 40px;
+  margin: 0;
+  --border-radius: 6px;
+}
+
+.revision-cancel-action {
+  --border-color: #3c9b76;
+  --color: #ffffff;
+}
+
+.revision-submit-action {
+  --background: #e78300;
+  --background-hover: #cf7400;
+  --color: #ffffff;
+  font-weight: 600;
+}

@@ -1,0 +1,132 @@
+<ion-content class="signup-page">
+
+  <div class="container">
+
+    <!-- LOGO -->
+    <div class="logo-section">
+
+      <h1 class="syncro-brand" aria-label="Syncro">
+        <ion-icon name="sync-outline" aria-hidden="true"></ion-icon>
+        <span>Syncro</span>
+      </h1>
+
+      <p class="form-subtitle">Request an account</p>
+
+      <p class="form-description">Your request will be reviewed by an administrator before you can sign in.</p>
+
+    </div>
+
+    <div class="input-group">
+      <label for="signup-name"><ion-icon name="id-card" aria-hidden="true"></ion-icon>Your name</label>
+      <ion-input
+        id="signup-name"
+        [(ngModel)]="name"
+        autocomplete="name"
+        placeholder="Your full name"
+      ></ion-input>
+    </div>
+
+    <div class="input-group">
+      <label for="signup-username"><ion-icon name="person" aria-hidden="true"></ion-icon>Login username</label>
+      <ion-input
+        id="signup-username"
+        [(ngModel)]="username"
+        autocomplete="username"
+        placeholder="Choose a username"
+      ></ion-input>
+    </div>
+
+    <div class="input-group">
+      <label for="signup-department"><ion-icon name="business" aria-hidden="true"></ion-icon>School / Department</label>
+      <ion-select
+        id="signup-department"
+        [(ngModel)]="departmentId"
+        placeholder="Select your school or department"
+        interface="popover"
+      >
+        <ion-select-option *ngFor="let department of departments" [value]="department.id">
+          {{ department.name }}
+        </ion-select-option>
+      </ion-select>
+      <small *ngIf="departmentsError">{{ departmentsError }}</small>
+    </div>
+
+    <div class="form-error" *ngIf="formError" role="alert">{{ formError }}</div>
+
+    <!-- EMAIL -->
+    <div class="input-group">
+
+      <label for="signup-email"><ion-icon name="mail" aria-hidden="true"></ion-icon>Email</label>
+
+      <ion-input
+        id="signup-email"
+        [(ngModel)]="email"
+        type="email"
+        autocomplete="email"
+        placeholder="you@example.com"
+      ></ion-input>
+
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="input-group">
+
+      <label for="signup-password"><ion-icon name="lock-closed" aria-hidden="true"></ion-icon>Password</label>
+
+      <ion-input
+        id="signup-password"
+        [(ngModel)]="password"
+        type="password"
+        placeholder="Enter a strong password"
+        (ionFocus)="showPasswordRequirements = true"
+        (ionBlur)="showPasswordRequirements = false"
+      ></ion-input>
+      <small class="password-requirements" [class.show]="showPasswordRequirements">At least 6 characters</small>
+      <small class="field-error" *ngIf="passwordError">{{ passwordError }}</small>
+
+    </div>
+
+    <!-- CONFIRM -->
+    <div class="input-group">
+
+      <label for="signup-confirm-password"><ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>Confirm Password</label>
+
+      <ion-input
+        id="signup-confirm-password"
+        [(ngModel)]="confirmPassword"
+        type="password"
+        placeholder="Confirm your password"
+      ></ion-input>
+      <small class="field-error" *ngIf="confirmPasswordError">{{ confirmPasswordError }}</small>
+
+    </div>
+
+    <!-- BUTTON -->
+    <ion-button
+      expand="block"
+      class="signup-btn"
+      (click)="register()"
+      [disabled]="isSubmitting || departments.length === 0"
+      [attr.aria-busy]="isSubmitting"
+    >
+
+      <ion-icon [name]="isSubmitting ? 'hourglass-outline' : 'person-add'" slot="start" aria-hidden="true"></ion-icon>
+      {{ isSubmitting ? 'Submitting request...' : 'Request account' }}
+
+    </ion-button>
+
+    <!-- LOGIN -->
+    <div class="login-link">
+
+      <span class="login-prompt">Already registered?</span>
+
+      <a routerLink="/login">
+        <ion-icon name="log-in" aria-hidden="true"></ion-icon>
+        Sign in to your account
+      </a>
+
+    </div>
+
+  </div>
+
+</ion-content>

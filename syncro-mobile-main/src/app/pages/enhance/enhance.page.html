@@ -1,0 +1,336 @@
+<ion-content class="page">
+
+  <!-- HEADER -->
+  <div class="header app-page-header">
+
+    <div>
+      <h2 class="app-page-title">{{ viewOnly ? 'View Submission' : 'Review Submission' }}</h2>
+
+      <p>
+        {{ viewOnly ? 'View the approved submission' : 'Review and provide feedback on the submission' }}
+      </p>
+    </div>
+
+    <ion-icon
+      name="close-outline"
+      (click)="close()"
+    ></ion-icon>
+
+  </div>
+
+  <div class="container">
+
+    <!-- ORIGINAL CAPTION -->
+    <div class="card">
+
+      <label>📝 Original Caption</label>
+
+      <ion-textarea
+        [value]="post.original_caption"
+        readonly="true"
+        auto-grow="true"
+      ></ion-textarea>
+
+    </div>
+
+    <!-- AI PROVIDER (PAIR ONLY) -->
+    <div class="card" *ngIf="allowPairActions && !departmentMode">
+
+      <label>🤖 AI Provider</label>
+
+      <div class="chips">
+
+        <button
+          [class.active]="selectedProvider==='openai'"
+          (click)="selectedProvider='openai'"
+        >
+          OpenAI
+        </button>
+
+        <button
+          [class.active]="selectedProvider==='gemini'"
+          (click)="selectedProvider='gemini'"
+        >
+          Gemini
+        </button>
+
+        <button
+          [class.active]="selectedProvider==='deepseek'"
+          (click)="selectedProvider='deepseek'"
+        >
+          Deepseek
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- TONE (PAIR ONLY) -->
+    <div class="card" *ngIf="allowPairActions && !departmentMode">
+
+      <label>✨ Tone</label>
+
+      <ion-select [(ngModel)]="tone">
+
+        <ion-select-option value="formal">
+          Formal
+        </ion-select-option>
+
+        <ion-select-option value="casual">
+          Casual
+        </ion-select-option>
+
+      </ion-select>
+
+    </div>
+
+    <!-- GENERATE (PAIR ONLY) -->
+    <ion-button
+      *ngIf="allowPairActions && !departmentMode"
+      expand="block"
+      color="secondary"
+      (click)="generateAI()"
+      class="generate-btn"
+    >
+      <ion-icon name="sparkles-outline" slot="start"></ion-icon>
+      {{ departmentMode ? 'Evaluate' : 'Generate with AI' }}
+    </ion-button>
+
+    <!-- ENHANCED TEXT -->
+    <div class="card" *ngIf="allowPairActions || allowDepartmentActions || (departmentMode && viewOnly)">
+
+      <label>{{ departmentMode ? '✍️ Facebook Posting Caption' : '✍️ Enhanced Caption' }}</label>
+
+      <ion-textarea
+        *ngIf="!departmentMode"
+        [(ngModel)]="enhancedText"
+        auto-grow="true"
+        [placeholder]="departmentMode ? 'Revise the generated caption...' : 'Type your enhanced caption here...'"
+      ></ion-textarea>
+
+      <ion-textarea
+        *ngIf="departmentMode"
+        [value]="enhancedText"
+        readonly="true"
+        auto-grow="true"
+      ></ion-textarea>
+
+      <small>
+        Minimum 10 characters
+      </small>
+
+    </div>
+
+    <!-- DECISION -->
+    <div class="card" *ngIf="allowPairActions && !departmentMode && !showPostedOption">
+
+      <label>📋 Decision</label>
+
+      <div class="decision-chips">
+
+        <button
+          [class.active]="decision==='approve'"
+          (click)="decision='approve'"
+          class="approve-chip"
+        >
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          Approve
+        </button>
+
+        <button
+          [class.active]="decision==='reject'"
+          (click)="decision='reject'"
+          class="reject-chip"
+        >
+          <ion-icon name="close-circle-outline"></ion-icon>
+          Reject
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- POSTED OPTION (PAIR ONLY - For already approved submissions) -->
+    <div class="card" *ngIf="allowPairActions && showPostedOption">
+
+      <label>📤 Publish</label>
+
+      <p class="info-text">This submission has been approved. Mark it as posted to publish it.</p>
+
+      <ion-button expand="block" color="success" (click)="decision='posted'" [class.active]="decision==='posted'" class="posted-btn">
+        <ion-icon name="cloud-upload-outline"></ion-icon>
+        Mark as Posted
+      </ion-button>
+
+    </div>
+
+    <!-- FEEDBACK -->
+    <div class="card feedback-card">
+
+      <label>💬 Feedback for Organization</label>
+
+      <ion-textarea
+        [(ngModel)]="feedback"
+        auto-grow="true"
+        placeholder="Provide constructive feedback or notes..."
+        [readonly]="!allowPairActions && !allowDepartmentActions"
+      ></ion-textarea>
+
+      <small *ngIf="allowPairActions || allowDepartmentActions">
+        Your feedback will be sent to the organization
+      </small>
+
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="department-actions" *ngIf="allowDepartmentActions">
+      <ion-button
+        fill="outline"
+        class="approve-post-action"
+        (click)="submitDepartmentDecision('approved')"
+        [disabled]="isSubmitting"
+      >
+        Approve post
+      </ion-button>
+      <ion-button
+        fill="outline"
+        class="revision-post-action"
+        (click)="openRevisionModal()"
+        [disabled]="isSubmitting"
+      >
+        Send back for revision
+      </ion-button>
+      <ion-button
+        fill="outline"
+        class="reject-post-action"
+        (click)="submitDepartmentDecision('rejected')"
+        [disabled]="isSubmitting"
+      >
+        Reject post
+      </ion-button>
+    </div>
+
+    <ion-button
+      *ngIf="allowDepartmentActions"
+      expand="block"
+      fill="outline"
+      class="caption-evaluate-action"
+      (click)="openCaptionEditor()"
+      [disabled]="isSubmitting"
+    >
+      <ion-icon name="create-outline" slot="start"></ion-icon>
+      Evaluate &amp; Edit Caption
+    </ion-button>
+
+    <div class="actions" *ngIf="allowPairActions && !departmentMode">
+
+      <ion-button
+        fill="outline"
+        (click)="close()"
+        [disabled]="isSubmitting"
+      >
+        <ion-icon name="close-outline" slot="start"></ion-icon>
+        Cancel
+      </ion-button>
+
+      <ion-button
+        [color]="decision === 'approve' ? 'success' : 'danger'"
+        (click)="submitReview()"
+        [disabled]="isSubmitting"
+        class="submit-review-btn"
+        [class.reject-action]="decision === 'reject'"
+      >
+        <ion-icon [name]="decision === 'approve' ? 'checkmark-outline' : 'close-outline'" slot="start"></ion-icon>
+        {{ isSubmitting ? 'Submitting...' : (decision === 'approve' ? 'Approve' : 'Reject') }}
+      </ion-button>
+
+    </div>
+
+  </div>
+</ion-content>
+
+<ion-modal class="caption-editor-overlay" [isOpen]="isCaptionEditorOpen" (didDismiss)="isCaptionEditorOpen = false">
+  <ng-template>
+    <ion-header class="caption-editor-header">
+      <ion-toolbar>
+        <ion-title>Evaluate &amp; Edit Caption</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="cancelCaptionEdit()" [disabled]="isSubmitting">Cancel</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="caption-editor-modal">
+      <div class="container">
+        <div class="card">
+          <label>✍️ Facebook Posting Caption</label>
+          <ion-textarea
+            [(ngModel)]="captionDraft"
+            auto-grow="true"
+            placeholder="Enhance the generated caption..."
+          ></ion-textarea>
+          <small>Minimum 10 characters to approve</small>
+          <ion-button
+            expand="block"
+            class="caption-save-action"
+            (click)="saveCaptionEdit()"
+            [disabled]="isSubmitting"
+          >
+            <ion-icon name="save-outline" slot="start"></ion-icon>
+            {{ isSubmitting ? 'Saving...' : 'Save' }}
+          </ion-button>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal class="revision-request-overlay" [isOpen]="isRevisionModalOpen" (didDismiss)="onRevisionModalDismiss()">
+  <ng-template>
+    <ion-header class="revision-modal-header">
+      <ion-toolbar>
+        <ion-title>Request Revision #{{ post?.id }}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="cancelRevisionModal()" [disabled]="isSubmitting" aria-label="Close revision request">
+            <ion-icon name="close-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="revision-modal-content">
+      <div class="container">
+        <p class="revision-description">
+          Send this submission back to the organization with feedback on what changes are needed.
+        </p>
+        <div class="card">
+          <label for="revision-instructions">Revision instructions</label>
+          <ion-textarea
+            id="revision-instructions"
+            [(ngModel)]="revisionInstructions"
+            auto-grow="true"
+            rows="4"
+            placeholder="Explain what changes are needed..."
+          ></ion-textarea>
+        </div>
+      </div>
+    </ion-content>
+    <ion-footer class="revision-modal-footer">
+      <div class="revision-modal-actions">
+        <ion-button
+          fill="outline"
+          class="revision-cancel-action"
+          (click)="cancelRevisionModal()"
+          [disabled]="isSubmitting"
+        >
+          Cancel
+        </ion-button>
+        <ion-button
+          class="revision-submit-action"
+          (click)="requestRevision()"
+          [disabled]="isSubmitting"
+        >
+          {{ isSubmitting ? 'Sending...' : 'Request Revision' }}
+        </ion-button>
+      </div>
+    </ion-footer>
+  </ng-template>
+</ion-modal>

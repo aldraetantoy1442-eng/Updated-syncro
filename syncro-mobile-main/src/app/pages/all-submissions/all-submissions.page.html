@@ -1,0 +1,171 @@
+<ion-content class="all-submissions-content" [fullscreen]="true">
+
+  <div class="page">
+
+    <!-- HEADER -->
+    <div class="header app-page-header">
+
+      <div class="top-bar app-topbar">
+
+        <ion-menu-button aria-label="Open menu">
+          <ion-icon slot="icon-only" name="menu-outline"></ion-icon>
+        </ion-menu-button>
+
+        <span class="syncro-brand" aria-label="Syncro">
+          <ion-icon name="sync-outline" aria-hidden="true"></ion-icon>
+          <span>Syncro</span>
+        </span>
+
+        <ion-button fill="clear" color="light" routerLink="/notifications" aria-label="Notifications">
+          <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+        </ion-button>
+
+      </div>
+
+    </div>
+
+    <div class="submissions-title-row">
+      <h1 class="app-section-title">My Submissions</h1>
+    </div>
+
+      <!-- Filters / Search / Apply moved below header for compact layout -->
+      <div *ngIf="canReview" class="controls">
+        <div class="filters">
+
+          <div class="filters-top">
+            <div class="filters-left">
+              <ion-button fill="solid" (click)="toggleFilters()" class="filters-btn">
+                <ion-icon name="funnel-outline" class="filters-icon"></ion-icon>
+                <span class="filters-label">Filters</span>
+              </ion-button>
+            </div>
+
+            <div class="search-row">
+              <ion-input placeholder="Search content..." [(ngModel)]="searchQuery"></ion-input>
+            </div>
+
+            <div class="apply-wrap">
+              <ion-button (click)="applyFilters()" class="apply-btn">Apply</ion-button>
+            </div>
+          </div>
+
+          <div class="filters-body" [class.hidden]="!showFilters">
+            <ion-item>
+              <ion-label>Status</ion-label>
+              <ion-select placeholder="Any" [(ngModel)]="filterStatus">
+                <ion-select-option value="">Any</ion-select-option>
+                <ion-select-option value="pending">Pending</ion-select-option>
+                <ion-select-option value="in_review">In Review</ion-select-option>
+                <ion-select-option value="approved">Approved</ion-select-option>
+                <ion-select-option value="rejected">Rejected</ion-select-option>
+                <ion-select-option value="posted">Posted</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </div>
+
+        </div>
+      </div>
+
+    <!-- TABLE VIEW (desktop) -->
+    <div class="table-view">
+      <table>
+        <thead>
+          <tr>
+            <th>Organization</th>
+            <th>Title / Caption</th>
+            <th>Status</th>
+            <th>Submission timing</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let post of filteredPosts">
+            <td>{{ post.org_name || 'Organization' }}</td>
+            <td class="title">{{ post.original_caption || post.enhanced_caption || 'No caption' }}</td>
+            <td>
+              <ion-badge [color]="statusColor(post)">{{ statusLabel(post) }}</ion-badge>
+            </td>
+            <td class="submission-dates">
+              <span>Submitted: {{ getSubmittedAt(post) ? (getSubmittedAt(post) | date:'MMM d, y • h:mm a') : 'Unavailable' }}</span>
+              <span>Desired post: {{ getDesiredPostAt(post) ? (getDesiredPostAt(post) | date:'MMM d, y • h:mm a') : 'Immediate / Not specified' }}</span>
+            </td>
+            <td>
+              <div class="actions">
+                <ng-container *ngIf="canReview; else orgArrow">
+                  <ion-button size="small" fill="outline" (click)="viewDetails(post)">Review</ion-button>
+                  <ion-button size="small" color="tertiary" (click)="openEnhance(post)">Evaluate</ion-button>
+                  <ion-button size="small" color="danger" fill="clear" (click)="reject(post)">Reject</ion-button>
+                </ng-container>
+                <ng-template #orgArrow>
+                  <ion-button size="small" fill="clear" class="details-arrow" (click)="viewDetails(post)" aria-label="Open submission details">
+                    <ion-icon name="arrow-forward-outline"></ion-icon>
+                  </ion-button>
+                </ng-template>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CARDS VIEW (mobile-first) -->
+    <div class="cards-view">
+      <div *ngFor="let post of filteredPosts" class="recent-card">
+
+          <div class="content">
+            <div class="org">{{ post.org_name || 'Organization' }}</div>
+            <p class="subtitle">{{ post.original_caption || post.enhanced_caption || 'No caption' }}</p>
+
+            <div class="meta">
+              <ion-badge [color]="statusColor(post)">{{ statusLabel(post) }}</ion-badge>
+              <div class="submission-dates">
+                <span class="date">Submitted: {{ getSubmittedAt(post) ? (getSubmittedAt(post) | date:'MMM d, y • h:mm a') : 'Unavailable' }}</span>
+                <span class="date">Desired post: {{ getDesiredPostAt(post) ? (getDesiredPostAt(post) | date:'MMM d, y • h:mm a') : 'Immediate / Not specified' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions-right">
+            <ng-container *ngIf="canReview; else orgCardArrow">
+              <ion-button size="small" fill="outline" (click)="openEnhance(post)">Evaluate</ion-button>
+              <ion-button size="small" fill="outline" (click)="viewDetails(post)">Review</ion-button>
+              <ion-button size="small" fill="outline" (click)="reject(post)">Reject</ion-button>
+            </ng-container>
+            <ng-template #orgCardArrow>
+              <ion-button size="small" fill="clear" class="card-arrow" (click)="viewDetails(post)" aria-label="Open submission details">
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </ion-button>
+            </ng-template>
+          </div>
+
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="empty-state">
+      <div class="empty-card">
+        <h3>Loading submissions...</h3>
+      </div>
+    </div>
+
+    <div *ngIf="loadError && !loading" class="empty-state">
+      <div class="empty-card">
+        <h3>Could not load submissions</h3>
+        <p>{{ loadError }}</p>
+        <ion-button (click)="getPosts()">Try again</ion-button>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && !loadError && filteredPosts.length === 0" class="empty-state">
+      <div class="empty-card">
+        <h3>No submissions found</h3>
+        <p *ngIf="posts.length > 0">Please check your filters or try refreshing.</p>
+        <p *ngIf="posts.length === 0">No submissions have been submitted from this account yet.</p>
+        <div class="debug">
+          <ion-button (click)="getPosts()">Refresh</ion-button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</ion-content>
