@@ -17,13 +17,34 @@
     </div>
 
     <div class="input-group">
-      <label for="signup-name"><ion-icon name="id-card" aria-hidden="true"></ion-icon>Your name</label>
+
+      <label for="signup-organization"><ion-icon name="business" aria-hidden="true"></ion-icon>Organization / display name</label>
       <ion-input
-        id="signup-name"
-        [(ngModel)]="name"
-        autocomplete="name"
-        placeholder="Your full name"
+        id="signup-organization"
+        [(ngModel)]="organizationName"
+        autocomplete="organization"
+        placeholder="Organization, student group, or preferred display name"
+        required
       ></ion-input>
+      <small>This is shown in Syncro and can be your organization or group name.</small>
+    </div>
+
+    <div class="input-group">
+      <label for="signup-proof"><ion-icon name="document-attach" aria-hidden="true"></ion-icon>Proof of school affiliation</label>
+      <input
+        id="signup-proof"
+        class="proof-file"
+        type="file"
+        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+        aria-describedby="signup-proof-help signup-proof-error"
+        (change)="selectProofFile($event)"
+        required
+      />
+      <small id="signup-proof-help">
+        Upload a current study load or other school document showing your affiliation. JPG, PNG, or WebP; maximum 5 MB.
+        Files are stored in a public bucket; anyone with the file URL may view them. Do not upload sensitive documents.
+      </small>
+      <small id="signup-proof-error" class="field-error" *ngIf="proofError" role="alert">{{ proofError }}</small>
     </div>
 
     <div class="input-group">

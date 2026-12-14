@@ -1,5 +1,5 @@
 .signup-page {
-  --background: #ffffff;
+  --background: var(--syncro-surface);
 }
 
 .container {
@@ -20,7 +20,7 @@
   margin: 0;
   font-size: 36px;
   font-weight: 800;
-  color: #166534;
+  color: var(--syncro-green-dark);
 }
 
 .logo-section .form-subtitle {
@@ -49,7 +49,7 @@
   gap: 6px;
   margin: 0 0 8px;
   font-weight: 600;
-  color: #166534;
+  color: var(--syncro-green-dark);
   line-height: 1.35;
 }
 
@@ -62,6 +62,30 @@
   display: block;
   margin: 6px 2px 0;
   color: #6b7280;
+  line-height: 1.45;
+}
+
+.proof-file {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 7px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f8f9fb;
+  color: #1f2937;
+  font: inherit;
+}
+
+.proof-file::file-selector-button {
+  margin-right: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-right: 1px solid #e5e7eb;
+  background: transparent;
+  color: #1f2937;
+  font: inherit;
 }
 
 .input-group .password-requirements {

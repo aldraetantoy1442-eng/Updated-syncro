@@ -5,6 +5,10 @@ import { EnhancePage } from './enhance.page';
 
 const routes: Routes = [
   {
+    path: ':id',
+    component: EnhancePage
+  },
+  {
     path: '',
     component: EnhancePage
   }

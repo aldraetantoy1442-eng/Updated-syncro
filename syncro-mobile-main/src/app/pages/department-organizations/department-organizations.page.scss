@@ -1,5 +1,5 @@
 .department-organizations-content {
-  --background: #f5f7fb;
+  --background: var(--syncro-surface);
   --padding-bottom: 66px;
 }
 
@@ -80,28 +80,35 @@ ion-searchbar {
 }
 
 .organization-card {
-  display: flex;
-  align-items: center;
+  display: grid;
   gap: 14px;
-  padding: 16px;
+  padding: 15px;
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 5px 18px rgba(0, 0, 0, 0.05);
 }
 
+.organization-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
 .organization-icon {
   display: grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   place-items: center;
   border-radius: 50%;
   background: rgba(21, 128, 61, 0.1);
-  color: var(--syncro-green, #15803d);
+  color: var(--syncro-green);
   font-size: 22px;
 }
 
 .organization-info {
+  flex: 1;
   min-width: 0;
 }
 
@@ -123,19 +130,76 @@ ion-searchbar {
 }
 
 .organization-info a {
-  color: var(--syncro-green, #15803d);
+  color: var(--syncro-green);
   text-decoration: none;
 }
 
 .organization-submissions {
-  margin-top: 16px;
+  min-width: 0;
 }
 
-.organization-submissions h3 {
-  margin: 0 0 8px;
+.submissions-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.submissions-heading h3 {
+  min-width: 0;
+  margin: 0;
   color: #374151;
   font-size: 13px;
   font-weight: 750;
+}
+
+.see-all-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #eef6ef;
+  color: var(--syncro-green-dark);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.see-all-button:focus-visible {
+  outline: 2px solid var(--syncro-green);
+  outline-offset: 2px;
+}
+
+.see-all-button ion-icon {
+  font-size: 14px;
+  transition: transform 220ms ease;
+}
+
+.see-all-button ion-icon.rotated {
+  transform: rotate(180deg);
+}
+
+.submission-expansion {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 260ms ease, visibility 0s linear 260ms;
+}
+
+.submission-expansion.expanded {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 260ms ease, visibility 0s;
+}
+
+.submission-expansion-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .submission-card {
@@ -194,8 +258,8 @@ ion-searchbar {
 }
 
 .submission-actions .review-action {
-  --background: #14532d;
-  --background-hover: #166534;
+  --background: var(--syncro-green-dark);
+  --background-hover: var(--syncro-green);
   --color: #fff;
   --border-radius: 7px;
   font-weight: 700;
@@ -209,6 +273,30 @@ ion-searchbar {
 
 .no-submissions {
   margin: 0;
+}
+
+@media (max-width: 360px) {
+  .organizations-page {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .organization-card {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .submission-card {
+    padding: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submission-expansion,
+  .submission-expansion.expanded,
+  .see-all-button ion-icon {
+    transition: none;
+  }
 }
 
 .page-state {
@@ -228,19 +316,19 @@ ion-searchbar {
 
 .department-bottom-nav {
   border-top: 1px solid #d6dbe2;
-  background: #f5f7fb;
+  background: var(--syncro-surface);
 }
 
 .department-bottom-nav ion-tab-bar {
   min-height: 56px;
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 0;
-  background: #f5f7fb;
+  background: var(--syncro-surface);
 }
 
 .department-bottom-nav ion-tab-button {
   --color: #525866;
-  --color-selected: #15803d;
+  --color-selected: var(--syncro-green);
   font-size: 12px;
 }
 

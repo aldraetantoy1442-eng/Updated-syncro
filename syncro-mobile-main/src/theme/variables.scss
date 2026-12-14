@@ -3,24 +3,39 @@
 // https://ionicframework.com/docs/theming/
 
 :root {
-	/* Syncro primary palette */
-	--syncro-green: #15803d;
-	--syncro-green-dark: #166534;
-	--syncro-teal: #10b981;
-	--syncro-accent: #667eea;
+	/* Syncro sidebar palette */
+	--syncro-green: #155334;
+	--syncro-green-dark: #0d3f27;
+	--syncro-green-light: #a9cdb4;
+	--syncro-green-rgb: 21, 83, 52;
+	--syncro-teal: #a9cdb4;
+	--syncro-accent: #f2c94c;
+	--syncro-surface: #f4f8f5;
+	--syncro-surface-muted: #edf4ef;
+	--syncro-border: #dfe8e2;
+	--syncro-ink: #1d2b22;
+	--syncro-muted: #6b756f;
 
 	/* Ionic color mapping */
 	--ion-color-primary: var(--syncro-green);
+	--ion-color-primary-rgb: var(--syncro-green-rgb);
 	--ion-color-primary-contrast: #ffffff;
+	--ion-color-primary-contrast-rgb: 255, 255, 255;
 	--ion-color-primary-shade: var(--syncro-green-dark);
+	--ion-color-primary-tint: #236d46;
 
 	--ion-color-secondary: var(--syncro-teal);
-	--ion-color-secondary-contrast: #ffffff;
+	--ion-color-secondary-contrast: var(--syncro-green-dark);
 
-	--ion-color-success: #16a34a;
-	--ion-color-warning: #f59e0b;
+	--ion-color-success: var(--syncro-green);
+	--ion-color-success-rgb: var(--syncro-green-rgb);
+	--ion-color-success-contrast: #ffffff;
+	--ion-color-success-shade: var(--syncro-green-dark);
+	--ion-color-success-tint: #236d46;
+	--ion-color-warning: var(--syncro-accent);
+	--ion-color-warning-contrast: var(--syncro-green-dark);
 	--ion-color-danger: #ef4444;
-	--ion-color-medium: #6b7280;
+	--ion-color-medium: var(--syncro-muted);
 
-	--ion-background-color: #f5f7fb;
+	--ion-background-color: var(--syncro-surface);
 }

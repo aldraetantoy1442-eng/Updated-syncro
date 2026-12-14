@@ -9,6 +9,7 @@ interface AccountRequest {
   username: string | null;
   email: string;
   department_id: number | null;
+  proof_document_url?: string | null;
   created_at: string | null;
   departmentName?: string;
   accountType?: 'org' | 'department';

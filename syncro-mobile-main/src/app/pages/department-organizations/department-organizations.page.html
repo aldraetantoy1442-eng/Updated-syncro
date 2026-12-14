@@ -17,23 +17,23 @@
   <main class="organizations-page">
     <div class="page-heading">
       <div>
-        <h1>My Organizations</h1>
-        <p>Organizations and posts in your department.</p>
+        <h1>Review Submission</h1>
+        <p>Review submissions from organizations in your department.</p>
       </div>
-      <ion-button fill="clear" color="medium" aria-label="Refresh organizations" (click)="loadOrganizations()" [disabled]="loading">
+      <ion-button fill="clear" color="medium" aria-label="Refresh submissions" (click)="loadOrganizations()" [disabled]="loading">
         <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
       </ion-button>
     </div>
 
     <ion-searchbar
       [(ngModel)]="searchQuery"
-      placeholder="Search organizations"
-      aria-label="Search organizations"
+      placeholder="Search submissions"
+      aria-label="Search submissions"
     ></ion-searchbar>
 
     <div class="page-state" *ngIf="loading" role="status">
       <ion-spinner name="crescent"></ion-spinner>
-      <span>Loading organizations</span>
+      <span>Loading submissions</span>
     </div>
 
     <div class="page-state error" *ngIf="!loading && error" role="alert">
@@ -42,57 +42,85 @@
     </div>
 
     <div class="page-state" *ngIf="!loading && !error && organizations.length === 0">
-      No approved organizations are assigned to your department yet.
+      No organization submissions are available to review yet.
     </div>
 
     <div class="page-state" *ngIf="!loading && !error && organizations.length > 0 && filteredOrganizations.length === 0">
-      No organizations match your search.
+      No submissions match your search.
     </div>
 
     <section class="organization-list" *ngIf="!loading && !error && filteredOrganizations.length > 0">
       <article class="organization-card" *ngFor="let organization of filteredOrganizations">
-        <div class="organization-icon" aria-hidden="true">
-          <ion-icon name="business-outline"></ion-icon>
+        <div class="organization-summary">
+          <div class="organization-icon" aria-hidden="true">
+            <ion-icon name="business-outline"></ion-icon>
+          </div>
+          <div class="organization-info">
+            <h2>{{ organizationName(organization) }}</h2>
+            <p *ngIf="organization.username">Username: {{ organization.username }}</p>
+            <a *ngIf="organization.email" [href]="'mailto:' + organization.email">{{ organization.email }}</a>
+          </div>
         </div>
-        <div class="organization-info">
-          <h2>{{ organizationName(organization) }}</h2>
-          <p *ngIf="organization.username">Username: {{ organization.username }}</p>
-          <a *ngIf="organization.email" [href]="'mailto:' + organization.email">{{ organization.email }}</a>
-          <section class="organization-submissions">
-            <h3>Organization posts</h3>
-            <p class="no-submissions" *ngIf="organization.submissions.length === 0">No posts submitted yet.</p>
-            <article class="submission-card" *ngFor="let submission of organization.submissions">
-              <p class="submission-caption">
-                {{ submission.original_caption || submission.enhanced_caption || 'No caption provided' }}
-              </p>
-              <div class="submission-meta">
-                <ion-badge [color]="submissionStatusColor(submission)">
-                  {{ submissionStatusLabel(submission) }}
-                </ion-badge>
-                <div class="submission-dates">
-                  <time>
-                    Submitted: {{ (submission.submitted_at || submission.created_at) ? ((submission.submitted_at || submission.created_at) | date:'MMM d, y • h:mm a') : 'Unavailable' }}
-                  </time>
-                  <time>
-                    Desired post: {{ submission.desired_post_at ? (submission.desired_post_at | date:'MMM d, y • h:mm a') : 'Immediate / Not specified' }}
-                  </time>
+        <section class="organization-submissions">
+          <div class="submissions-heading">
+            <h3>Submissions ({{ organization.submissions.length }})</h3>
+            <button
+              *ngIf="organization.submissions.length > 0"
+              type="button"
+              class="see-all-button"
+              [attr.aria-expanded]="isOrganizationExpanded(organization)"
+              [attr.aria-controls]="'organization-submissions-' + organization.id"
+              (click)="toggleOrganizationSubmissions(organization)"
+            >
+              {{ isOrganizationExpanded(organization) ? 'Show less' : 'See all' }}
+              <ion-icon
+                name="chevron-down-outline"
+                [class.rotated]="isOrganizationExpanded(organization)"
+                aria-hidden="true"
+              ></ion-icon>
+            </button>
+          </div>
+          <p class="no-submissions" *ngIf="organization.submissions.length === 0">No posts submitted yet.</p>
+          <div
+            class="submission-expansion"
+            [class.expanded]="isOrganizationExpanded(organization)"
+            [attr.aria-hidden]="isOrganizationExpanded(organization) ? null : 'true'"
+            [id]="'organization-submissions-' + organization.id"
+          >
+            <div class="submission-expansion-inner">
+              <article class="submission-card" *ngFor="let submission of organization.submissions">
+                <p class="submission-caption">
+                  {{ submission.original_caption || submission.enhanced_caption || 'No caption provided' }}
+                </p>
+                <div class="submission-meta">
+                  <ion-badge [color]="submissionStatusColor(submission)">
+                    {{ submissionStatusLabel(submission) }}
+                  </ion-badge>
+                  <div class="submission-dates">
+                    <time>
+                      Submitted: {{ (submission.submitted_at || submission.created_at) ? ((submission.submitted_at || submission.created_at) | date:'MMM d, y • h:mm a') : 'Unavailable' }}
+                    </time>
+                    <time>
+                      Desired post: {{ submission.desired_post_at ? (submission.desired_post_at | date:'MMM d, y • h:mm a') : 'Immediate / Not specified' }}
+                    </time>
+                  </div>
                 </div>
-              </div>
-              <div class="submission-actions" *ngIf="canReviewSubmission(submission)">
-                <ion-button size="small" class="review-action" (click)="reviewSubmission(organization, submission)">
-                  <ion-icon name="eye-outline" slot="start"></ion-icon>
-                  Review
-                </ion-button>
-              </div>
-              <div class="submission-actions" *ngIf="canViewSubmission(submission)">
-                <ion-button size="small" class="review-action" (click)="viewSubmission(organization, submission)">
-                  <ion-icon name="eye-outline" slot="start"></ion-icon>
-                  View
-                </ion-button>
-              </div>
-            </article>
-          </section>
-        </div>
+                <div class="submission-actions" *ngIf="canReviewSubmission(submission)">
+                  <ion-button size="small" class="review-action" (click)="reviewSubmission(organization, submission)">
+                    <ion-icon name="eye-outline" slot="start"></ion-icon>
+                    Review
+                  </ion-button>
+                </div>
+                <div class="submission-actions" *ngIf="canViewSubmission(submission)">
+                  <ion-button size="small" class="review-action" (click)="viewSubmission(organization, submission)">
+                    <ion-icon name="eye-outline" slot="start"></ion-icon>
+                    View
+                  </ion-button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
       </article>
     </section>
   </main>

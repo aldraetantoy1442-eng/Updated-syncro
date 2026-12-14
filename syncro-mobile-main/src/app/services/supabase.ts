@@ -99,20 +99,51 @@ export class SupabaseService {
     }
   }
 
+  async createAccountProofUpload(contentType: string, size: number): Promise<{ path: string | null; token: string | null; error: Error | null }> {
+    const result = await this.callAccountFunction('createAccountProofUpload', {
+      content_type: contentType,
+      size
+    });
+    return {
+      path: result.data?.path || null,
+      token: result.data?.token || null,
+      error: result.error
+        ? result.error instanceof Error
+          ? result.error
+          : new Error(String(result.error))
+        : null
+    };
+  }
+
+  async uploadAccountProof(file: File, path: string, token: string, contentType: string) {
+    return this.supabase.storage
+      .from(path.startsWith('registration/') ? 'SyncroStorage' : 'account-request-proofs')
+      .uploadToSignedUrl(path, token, file, { contentType, upsert: false });
+  }
+
   // Register a new user in the `users` table. Returns { data, error }
-  async signUpWithUsersTable(payload: { name: string; username: string; email: string; password: string; departmentId: number }) {
-    const { name, username, email, password, departmentId } = payload;
+  async signUpWithUsersTable(payload: {
+    name: string;
+    username: string;
+    email: string;
+    password: string;
+    departmentId: number;
+    proofDocumentPath: string;
+  }) {
+    const { name, username, email, password, departmentId, proofDocumentPath } = payload;
     if (!name?.trim()) return { data: null, error: new Error('name_required') };
     if (!username?.trim()) return { data: null, error: new Error('username_required') };
     if (!email || !password) return { data: null, error: new Error('email_and_password_required') };
     if (!Number.isInteger(Number(departmentId))) return { data: null, error: new Error('department_required') };
+    if (!proofDocumentPath?.trim()) return { data: null, error: new Error('proof_document_required') };
 
     return this.callAccountFunction('requestAccount', {
       name: name.trim(),
       username: username.trim().toLowerCase(),
       email: email.trim().toLowerCase(),
       password,
-      department_id: Number(departmentId)
+      department_id: Number(departmentId),
+      proof_document_path: proofDocumentPath
     });
   }
 
@@ -128,6 +159,24 @@ export class SupabaseService {
       : String(result.error || '');
     const error = result.error ? new Error(errorMessage) : null;
     return { data: result.data?.submissions || null, error };
+  }
+
+  async getMySubmissions(): Promise<{ data: any[] | null; error: Error | null }> {
+    const result = await this.getSubmissions();
+    if (result.error) return result;
+
+    const profile = await this.getCurrentUserProfile();
+    if (profile?.id === null || profile?.id === undefined || String(profile.id).trim() === '') {
+      return { data: null, error: new Error('Could not identify the signed-in user.') };
+    }
+    if (!Array.isArray(result.data)) {
+      return { data: null, error: new Error('The submissions response was invalid.') };
+    }
+
+    return {
+      data: result.data.filter(submission => String(submission.user_id) === String(profile.id)),
+      error: null
+    };
   }
 
   async getDepartmentOrganizations(): Promise<{ data: any[] | null; error: Error | null }> {

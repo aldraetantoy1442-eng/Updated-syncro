@@ -1,5 +1,5 @@
 .page {
-  --background: #f9fafb;
+  --background: var(--syncro-surface);
 }
 
 .header {
@@ -91,9 +91,9 @@ small {
 }
 
 .approve-chip.active {
-  border-color: #16a34a;
+  border-color: var(--syncro-green);
   background-color: rgba(22, 163, 74, 0.06);
-  color: #16a34a;
+  color: var(--syncro-green);
 }
 
 .reject-chip.active {
@@ -128,13 +128,13 @@ small {
 
 .actions ion-button[fill="outline"] {
   --border-width: 2px;
-  --border-color: #15803d;
-  --color: #15803d;
+  --border-color: var(--syncro-green);
+  --color: var(--syncro-green);
 }
 
 .actions .submit-review-btn {
-  --background: #16a34a;
-  --background-hover: #15803d;
+  --background: var(--syncro-green);
+  --background-hover: var(--syncro-green-dark);
   --color: #fff;
   box-shadow: 0 2px 5px rgba(22, 163, 74, 0.25);
 }
@@ -175,8 +175,8 @@ small {
 }
 
 .approve-post-action {
-  --border-color: #4cae89;
-  --color: #3c9b76;
+  --border-color: var(--syncro-green-light);
+  --color: var(--syncro-green);
 }
 
 .revision-post-action {
@@ -191,8 +191,8 @@ small {
 
 .caption-evaluate-action {
   margin: 16px 0 0;
-  --border-color: var(--syncro-green, #15803d);
-  --color: var(--syncro-green, #15803d);
+  --border-color: var(--syncro-green);
+  --color: var(--syncro-green);
   --border-radius: 7px;
   font-weight: 600;
 }

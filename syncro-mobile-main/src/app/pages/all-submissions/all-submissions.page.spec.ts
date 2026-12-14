@@ -11,8 +11,8 @@ describe('AllSubmissionsPage', () => {
   let supabaseService: jasmine.SpyObj<SupabaseService>;
 
   beforeEach(() => {
-    supabaseService = jasmine.createSpyObj<SupabaseService>('SupabaseService', ['getSubmissions']);
-    supabaseService.getSubmissions.and.resolveTo({ data: [], error: null });
+    supabaseService = jasmine.createSpyObj<SupabaseService>('SupabaseService', ['getMySubmissions']);
+    supabaseService.getMySubmissions.and.resolveTo({ data: [], error: null });
     const authRole = jasmine.createSpyObj<AuthRoleService>('AuthRoleService', [
       'loadRole',
       'canPerformPairActions',
@@ -42,11 +42,11 @@ describe('AllSubmissionsPage', () => {
 
   it('loads submissions for the current account', async () => {
     const submission = { id: 12, original_caption: 'Org announcement' };
-    supabaseService.getSubmissions.and.resolveTo({ data: [submission], error: null });
+    supabaseService.getMySubmissions.and.resolveTo({ data: [submission], error: null });
 
     await component.getPosts();
 
-    expect(supabaseService.getSubmissions).toHaveBeenCalled();
+    expect(supabaseService.getMySubmissions).toHaveBeenCalled();
     expect(component.posts).toEqual([submission]);
   });
 

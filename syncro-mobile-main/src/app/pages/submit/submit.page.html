@@ -188,7 +188,7 @@
     </div>
 
     <div class="form-actions">
-      <ion-button expand="block" color="success" (click)="submit()" class="submit-btn" [disabled]="isSubmitting">
+      <ion-button expand="block" (click)="submit()" class="submit-btn" [disabled]="isSubmitting">
         <ion-icon name="paper-plane-outline" slot="start"></ion-icon>
         {{ isSubmitting ? 'Submitting...' : 'Submit for Review' }}
       </ion-button>

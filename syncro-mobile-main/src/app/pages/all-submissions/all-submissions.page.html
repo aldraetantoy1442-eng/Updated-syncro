@@ -97,8 +97,9 @@
                   <ion-button size="small" color="danger" fill="clear" (click)="reject(post)">Reject</ion-button>
                 </ng-container>
                 <ng-template #orgArrow>
-                  <ion-button size="small" fill="clear" class="details-arrow" (click)="viewDetails(post)" aria-label="Open submission details">
-                    <ion-icon name="arrow-forward-outline"></ion-icon>
+                  <ion-button size="small" class="organization-view-action" (click)="viewDetails(post)" aria-label="View submission details">
+                    <ion-icon name="eye-outline" slot="start"></ion-icon>
+                    View
                   </ion-button>
                 </ng-template>
               </div>
@@ -132,8 +133,9 @@
               <ion-button size="small" fill="outline" (click)="reject(post)">Reject</ion-button>
             </ng-container>
             <ng-template #orgCardArrow>
-              <ion-button size="small" fill="clear" class="card-arrow" (click)="viewDetails(post)" aria-label="Open submission details">
-                <ion-icon name="arrow-forward-outline"></ion-icon>
+              <ion-button size="small" class="organization-view-action" (click)="viewDetails(post)" aria-label="View submission details">
+                <ion-icon name="eye-outline" slot="start"></ion-icon>
+                View
               </ion-button>
             </ng-template>
           </div>

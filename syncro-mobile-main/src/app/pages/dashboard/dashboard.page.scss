@@ -1,5 +1,5 @@
 ion-content {
-  --background: #f5f7fb;
+  --background: var(--syncro-surface);
   --overflow: auto;
   pointer-events: auto !important;
 }
@@ -16,8 +16,8 @@ ion-content {
   background:
     linear-gradient(
       135deg,
-      #166534,
-      #15803d
+      var(--syncro-green),
+      var(--syncro-green-dark)
     );
 
   color: white;
@@ -27,7 +27,7 @@ ion-content {
   border-radius: 0 0 32px 32px;
 
   box-shadow:
-    0 10px 28px rgba(21,128,61,0.25);
+    0 10px 28px rgba(var(--syncro-green-rgb), 0.25);
 }
 
 /* TOP */
@@ -79,9 +79,9 @@ ion-content {
   gap: 5px;
 
   background:
-    rgba(21,128,61,0.12);
+    rgba(var(--syncro-green-rgb), 0.12);
 
-  color: #15803d;
+  color: var(--syncro-green);
 
   padding: 8px 15px;
 
@@ -97,7 +97,7 @@ ion-content {
 }
 
 .see-all-btn:focus-visible {
-  outline: 2px solid #15803d;
+  outline: 2px solid var(--syncro-green);
   outline-offset: 3px;
 }
 
@@ -179,7 +179,7 @@ ion-content {
 }
 
 .green {
-  color: #16a34a;
+  color: var(--syncro-green);
 }
 
 /* RECENT CARD */
@@ -290,9 +290,9 @@ ion-badge {
   padding: 7px 13px;
 
   background:
-    rgba(21,128,61,0.12);
+    rgba(var(--syncro-green-rgb), 0.12);
 
-  color: #15803d;
+  color: var(--syncro-green);
 
   border-radius: 999px;
 
@@ -302,31 +302,33 @@ ion-badge {
   margin-top: 8px;
 }
 
-/* EYE BUTTON */
-.eye-btn {
-  margin-left: 12px;
-
-  width: 46px;
-  height: 46px;
-
-  border-radius: 15px;
-
-  background:
-    rgba(21,128,61,0.08);
-
-  border: 2px solid #15803d;
-
+.view-action-row {
   display: flex;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-left: auto;
+}
+
+.view-action {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  color: #15803d;
-
-  font-size: 20px;
-
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--syncro-green-dark);
+  border: 0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
   transition: 0.2s ease;
 }
 
-.eye-btn:active {
+.view-action ion-icon {
+  font-size: 14px;
+}
+
+.view-action:active {
   transform: scale(0.95);
 }

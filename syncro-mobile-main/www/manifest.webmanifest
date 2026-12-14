@@ -11,10 +11,10 @@
   "theme_color": "#15803d",
   "icons": [
     {
-      "src": "/assets/icon/syncro-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/assets/syncro-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

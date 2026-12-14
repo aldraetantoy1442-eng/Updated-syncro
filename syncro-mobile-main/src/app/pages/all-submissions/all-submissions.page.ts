@@ -44,7 +44,7 @@ export class AllSubmissionsPage {
       this.role = role;
       this.canReview = await this.authRole.canPerformPairActions().catch(() => false);
 
-      const res = await this.supabaseService.getSubmissions();
+      const res = await this.supabaseService.getMySubmissions();
 
       if (res.error) {
         console.error(FILE_ID, 'query error', res.error);

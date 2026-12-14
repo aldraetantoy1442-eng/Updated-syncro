@@ -1,6 +1,6 @@
 :host,
 .submit-content {
-  --background: #f8faf9;
+  --background: var(--syncro-surface);
 }
 
 .container {
@@ -8,7 +8,7 @@
   margin: 0 auto;
   padding: 14px 16px 24px;
   color: #26352c;
-  background: #f8faf9;
+  background: var(--syncro-surface);
 }
 
 .form-section {
@@ -51,7 +51,7 @@
 
 .choice-card strong ion-icon,
 .card > label ion-icon {
-  color: var(--syncro-green, #15803d);
+  color: var(--syncro-green);
   font-size: 15px;
 }
 
@@ -62,9 +62,9 @@
 }
 
 .choice-card.selected {
-  border-color: var(--syncro-green, #15803d);
+  border-color: var(--syncro-green);
   background: #fbfefc;
-  box-shadow: 0 0 0 1px var(--syncro-green, #15803d);
+  box-shadow: 0 0 0 1px var(--syncro-green);
 }
 
 .radio-option {
@@ -81,7 +81,7 @@
   width: 12px;
   height: 12px;
   margin: 0;
-  accent-color: var(--syncro-green, #15803d);
+  accent-color: var(--syncro-green);
 }
 
 .target-name {
@@ -91,7 +91,7 @@
 }
 
 .target-name ion-icon {
-  color: var(--syncro-green, #15803d);
+  color: var(--syncro-green);
   font-size: 13px;
 }
 
@@ -145,8 +145,8 @@
 
 .draft-input:focus,
 .native-datetime:focus {
-  border-color: var(--syncro-green, #15803d);
-  box-shadow: 0 0 0 1px rgba(21, 128, 61, 0.12);
+  border-color: var(--syncro-green);
+  box-shadow: 0 0 0 1px rgba(var(--syncro-green-rgb), 0.12);
 }
 
 .hint,
@@ -191,8 +191,8 @@
 .generate-btn {
   height: 28px;
   margin: 0;
-  --border-color: #86a997;
-  --color: #247d4d;
+  --border-color: var(--syncro-green-light);
+  --color: var(--syncro-green);
   --border-radius: 5px;
   font-size: 10px;
   text-transform: none;
@@ -255,7 +255,7 @@
   display: block;
   margin: 0 auto 4px;
   font-size: 24px;
-  color: #15803d;
+  color: var(--syncro-green);
 }
 
 .upload-box p {
@@ -292,7 +292,7 @@
   width: 34px;
   height: 34px;
   flex: 0 0 34px;
-  color: var(--syncro-green, #15803d);
+  color: var(--syncro-green);
 }
 
 .attachment img {
@@ -321,9 +321,12 @@
 .submit-btn {
   height: 34px;
   margin: 0;
-  --background: #14532d;
-  --background-hover: #166534;
-  --border-radius: 5px;
+  --background: var(--syncro-green);
+  --background-hover: var(--syncro-green-dark);
+  --background-activated: var(--syncro-green-dark);
+  --border-radius: 8px;
+  --color: #fff;
+  --box-shadow: 0 3px 9px rgba(var(--syncro-green-rgb), 0.18);
   font-size: 11px;
   font-weight: 700;
   text-transform: none;
@@ -344,15 +347,15 @@
   margin-top: 10px;
   padding: 7px 9px;
   border-radius: 5px;
-  background: #edf8ee;
-  color: #2f5a3b;
+  background: var(--syncro-surface-muted);
+  color: var(--syncro-green-dark);
   font-size: 9px;
   line-height: 1.35;
 }
 
 .pro-tip ion-icon {
   flex: 0 0 auto;
-  color: #15803d;
+  color: var(--syncro-green);
   font-size: 13px;
 }
 

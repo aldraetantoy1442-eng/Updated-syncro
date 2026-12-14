@@ -1,5 +1,5 @@
 .pair-submissions-content {
-  --background: #f5f7fb;
+  --background: var(--syncro-surface);
 }
 
 .page {
@@ -12,7 +12,7 @@
   height: 72px;
   min-height: 72px;
   padding: 8px 16px;
-  background: #16763a;
+  background: linear-gradient(135deg, var(--syncro-green), var(--syncro-green-dark));
   color: #fff;
 
   .top {
@@ -132,7 +132,7 @@
 
 .pending-line { background: #eab308; }
 .review-line { background: #3b82f6; }
-.approved-line { background: #16a34a; }
+.approved-line { background: var(--syncro-green); }
 .rejected-line { background: #ef4444; }
 .posted-line { background: #8b5cf6; }
 
@@ -197,8 +197,8 @@
 }
 
 .review-action {
-  --background: #154d2c;
-  --background-hover: #103d22;
+  --background: var(--syncro-green-dark);
+  --background-hover: var(--syncro-green);
   --color: #fff;
   --border-radius: 4px;
 }

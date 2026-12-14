@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ModalController } from '@ionic/angular';
 import { SupabaseService } from '../../services/supabase';
 import { AuthRoleService } from '../../services/auth-role.service';
@@ -6,7 +7,7 @@ import { AuthRoleService } from '../../services/auth-role.service';
 @Component({
   selector: 'app-enhance',
   templateUrl: './enhance.page.html',
-  styleUrls: ['./enhance.page.scss'],
+  styleUrls: ['./enhance.page.scss', './department-review.page.scss'],
   standalone: false
 })
 export class EnhancePage {
@@ -14,6 +15,7 @@ export class EnhancePage {
   @Input() post: any;
   @Input() departmentMode = false;
   @Input() viewOnly = false;
+  @Input() organizationName = '';
 
   selectedProvider = 'openai';
 
@@ -43,13 +45,48 @@ export class EnhancePage {
 
   showPostedOption = false;
 
+  isDepartmentRoute = false;
+  loadingSubmission = false;
+  loadError = '';
+
   constructor(
     private modalCtrl: ModalController,
-    private supabaseService: SupabaseService
-    , private authRole: AuthRoleService
+    private supabaseService: SupabaseService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private authRole: AuthRoleService
   ) {}
 
   ngOnInit() {
+    void this.initialize();
+  }
+
+  private async initialize() {
+    const submissionId = this.route.snapshot.paramMap.get('id');
+    this.isDepartmentRoute = !!submissionId;
+
+    if (this.isDepartmentRoute) {
+      this.departmentMode = true;
+      const state = history.state as {
+        post?: any;
+        viewOnly?: boolean;
+        organizationName?: string;
+      };
+      this.post = state.post || null;
+      this.viewOnly = state.viewOnly === true;
+      this.organizationName = state.organizationName || '';
+
+      if (!this.post) {
+        await this.loadDepartmentSubmission(submissionId as string);
+      }
+
+      if (this.post) {
+        const status = this.getDepartmentStatus();
+        this.viewOnly = this.viewOnly || !['pending', 'revision_requested'].includes(status);
+      }
+    }
+
+    this.post = this.post || {};
     this.enhancedText =
       this.post.enhanced_caption || this.post.original_caption || '';
 
@@ -70,7 +107,56 @@ export class EnhancePage {
 
   }
 
+  private async loadDepartmentSubmission(submissionId: string) {
+    this.loadingSubmission = true;
+    this.loadError = '';
+    try {
+      const { data, error } = await this.supabaseService.getDepartmentOrganizations();
+      if (error) throw error;
+
+      const organization = (data || []).find((item: any) =>
+        (item.submissions || []).some((submission: any) => String(submission.id) === submissionId)
+      );
+      this.post = organization?.submissions?.find(
+        (submission: any) => String(submission.id) === submissionId
+      ) || null;
+      if (organization) {
+        this.organizationName = organization.profile_name || organization.name || organization.username || '';
+      }
+      if (!this.post) {
+        this.loadError = 'This submission could not be found in your department.';
+      }
+    } catch (error: any) {
+      console.error('Could not load department submission:', error);
+      this.loadError = error?.message || 'Could not load this submission. Please try again.';
+    } finally {
+      this.loadingSubmission = false;
+    }
+  }
+
+  getDepartmentStatus(): string {
+    const workflowStatus = String(this.post?.workflow_status || '').toLowerCase();
+    const status = String(this.post?.status || '').toLowerCase();
+    if (workflowStatus === 'revision_requested' || (workflowStatus === 'rejected' && status === 'pending')) {
+      return 'revision_requested';
+    }
+    if (workflowStatus === 'rejected') return workflowStatus;
+    return status || workflowStatus || 'unknown';
+  }
+
+  getDepartmentStatusLabel(): string {
+    const status = this.getDepartmentStatus();
+    if (status === 'revision_requested') return 'Needs revision';
+    if (status === 'in_review' || status === 'submitted') return 'In review';
+    if (status === 'approved' || status === 'completed') return 'Approved';
+    return status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ');
+  }
+
   close() {
+    if (this.isDepartmentRoute) {
+      void this.router.navigateByUrl('/department/organizations');
+      return;
+    }
     this.modalCtrl.dismiss();
   }
 
@@ -126,7 +212,7 @@ export class EnhancePage {
       const result = await this.supabaseService.reviewDepartmentSubmission(
         this.post.id,
         caption,
-        this.feedback,
+        '',
         'save_draft'
       );
       if (result.error) {
@@ -135,6 +221,7 @@ export class EnhancePage {
 
       this.enhancedText = caption;
       this.captionDraft = caption;
+      this.post.enhanced_caption = caption;
       this.isCaptionEditorOpen = false;
       alert('Caption saved successfully.');
     } catch (e: any) {
@@ -193,16 +280,28 @@ This version is more engaging, professional, and polished.`;
       };
       alert(messages[decision]);
       if (decision === 'revision_requested') {
-        this.dismissReviewAfterRevision = true;
         this.isRevisionModalOpen = false;
+        if (this.isDepartmentRoute) {
+          await this.router.navigateByUrl('/department/organizations');
+        } else {
+          this.dismissReviewAfterRevision = true;
+        }
       } else {
-        this.modalCtrl.dismiss({ refreshed: true });
+        this.finishDepartmentReview();
       }
     } catch (e: any) {
       console.error('Department review submission error:', e);
       alert('Failed to submit department review: ' + (e?.message || 'Unknown error'));
     } finally {
       this.isSubmitting = false;
+    }
+  }
+
+  private finishDepartmentReview() {
+    if (this.isDepartmentRoute) {
+      void this.router.navigateByUrl('/department/organizations');
+    } else {
+      this.modalCtrl.dismiss({ refreshed: true });
     }
   }
 

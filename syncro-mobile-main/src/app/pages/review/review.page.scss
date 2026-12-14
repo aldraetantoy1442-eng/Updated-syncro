@@ -1,9 +1,9 @@
 .page {
-  --background: #f9fafb;
+  --background: var(--syncro-surface);
 }
 
 .header {
-  background: linear-gradient(135deg, #166534, #15803d);
+  background: linear-gradient(135deg, var(--syncro-green), var(--syncro-green-dark));
   color: white;
   padding: 16px;
   display: flex;
@@ -42,7 +42,7 @@ label {
 }
 
 .option.active {
-  border-color: #16a34a;
+  border-color: var(--syncro-green);
   background: #f0fdf4;
 }
 
@@ -55,8 +55,8 @@ label {
 }
 
 .option.active .radio {
-  border-color: #16a34a;
-  background: #16a34a;
+  border-color: var(--syncro-green);
+  background: var(--syncro-green);
 }
 
 .option p {

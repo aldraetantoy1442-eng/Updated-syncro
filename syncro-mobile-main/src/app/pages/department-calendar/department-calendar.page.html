@@ -1,0 +1,124 @@
+<ion-content class="department-calendar-content">
+  <header class="department-header app-page-header">
+    <div class="top app-topbar">
+      <ion-menu-button aria-label="Open menu">
+        <ion-icon slot="icon-only" name="menu-outline"></ion-icon>
+      </ion-menu-button>
+      <span class="syncro-brand" aria-label="Syncro">
+        <ion-icon name="sync-outline" aria-hidden="true"></ion-icon>
+        <span>Syncro</span>
+      </span>
+      <ion-button fill="clear" color="light" routerLink="/notifications" aria-label="Notifications">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+      </ion-button>
+    </div>
+  </header>
+
+  <main class="calendar-page">
+    <div class="page-heading">
+      <div>
+        <h1>Post Calendar</h1>
+        <p>Scheduled posts from organizations in your department.</p>
+      </div>
+      <ion-button
+        fill="clear"
+        color="medium"
+        aria-label="Refresh schedule"
+        (click)="loadSchedule()"
+        [disabled]="loading"
+      >
+        <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="page-state" *ngIf="loading" role="status">
+      <ion-spinner name="crescent"></ion-spinner>
+      <span>Loading schedule</span>
+    </div>
+
+    <div class="page-state error" *ngIf="!loading && error" role="alert">
+      <span>{{ error }}</span>
+      <ion-button fill="outline" size="small" (click)="loadSchedule()">Try again</ion-button>
+    </div>
+
+    <section class="calendar-panel" *ngIf="!loading && !error">
+      <div class="month-navigation">
+        <ion-button fill="clear" aria-label="Previous month" (click)="changeMonth(-1)">
+          <ion-icon name="chevron-back-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+        <h2>{{ monthLabel }}</h2>
+        <ion-button fill="clear" aria-label="Next month" (click)="changeMonth(1)">
+          <ion-icon name="chevron-forward-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="calendar-grid" role="grid" aria-label="Scheduled posts calendar">
+        <div class="weekday" role="columnheader" *ngFor="let weekday of weekdays">
+          {{ weekday }}
+        </div>
+        <button
+          type="button"
+          class="calendar-day"
+          role="gridcell"
+          *ngFor="let day of calendarDays"
+          [class.outside-month]="!day.inCurrentMonth"
+          [class.today]="day.isToday"
+          [class.selected]="day.isSelected"
+          [class.has-posts]="day.eventCount > 0"
+          [attr.aria-label]="dayLabel(day)"
+          [attr.aria-pressed]="day.isSelected"
+          (click)="selectDate(day.date)"
+        >
+          <span class="day-number">{{ day.date.getDate() }}</span>
+          <span class="event-count" *ngIf="day.eventCount > 0">{{ day.eventCount }}</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="scheduled-posts" *ngIf="!loading && !error">
+      <div class="scheduled-heading">
+        <h2>{{ selectedDate | date:'EEEE, MMMM d' }}</h2>
+        <span>{{ selectedDayPosts.length }} scheduled</span>
+      </div>
+
+      <p class="empty-state" *ngIf="selectedDayPosts.length === 0">
+        No posts scheduled for this day.
+      </p>
+
+      <article class="scheduled-post" *ngFor="let post of selectedDayPosts; trackBy: trackPost">
+        <time class="post-time" [attr.datetime]="post.scheduledAt.toISOString()">
+          {{ post.scheduledAt | date:'h:mm a' }}
+        </time>
+        <div class="post-details">
+          <div class="post-organization">{{ post.organizationName }}</div>
+          <p>{{ post.original_caption || post.enhanced_caption || 'No caption provided' }}</p>
+          <ion-badge [color]="postStatusColor(post)">{{ postStatusLabel(post) }}</ion-badge>
+        </div>
+      </article>
+    </section>
+  </main>
+</ion-content>
+
+<ion-footer class="department-bottom-nav">
+  <ion-tab-bar>
+    <ion-tab-button tab="dashboard" routerLink="/tabs/dashboard">
+      <ion-icon name="home-outline"></ion-icon>
+      <ion-label>Dashboard</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="submit" routerLink="/tabs/submit">
+      <ion-icon name="add-circle-outline"></ion-icon>
+      <ion-label>Submission</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="notifications" routerLink="/tabs/notifications">
+      <ion-icon name="notifications-outline"></ion-icon>
+      <ion-label>Notifications</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="profile" routerLink="/tabs/profile">
+      <ion-icon name="person-circle-outline"></ion-icon>
+      <ion-label>Profile</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-footer>

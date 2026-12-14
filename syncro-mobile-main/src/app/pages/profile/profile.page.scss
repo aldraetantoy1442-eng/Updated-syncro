@@ -1,5 +1,5 @@
 .profile-content {
-  --background: #f7f9f8;
+  --background: var(--syncro-surface);
 }
 
 .profile-page {
@@ -86,7 +86,7 @@
   &.placeholder {
     display: grid;
     place-items: center;
-    background: #123d24;
+    background: var(--syncro-green-dark);
     color: #fff;
     font-weight: 700;
   }
@@ -213,17 +213,56 @@
 
 .editor-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 18px;
   padding-top: 15px;
   border-top: 1px solid #e2e7e4;
+
+  ion-button {
+    min-height: 38px;
+    margin: 0;
+    --border-radius: 8px;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+.save-button {
+  --background: var(--syncro-green);
+  --background-hover: var(--syncro-green-dark);
+  --background-activated: var(--syncro-green-dark);
+  --color: #fff;
+  --box-shadow: 0 3px 9px rgba(var(--syncro-green-rgb), 0.2);
+}
+
+.change-password-button {
+  --background: #fff;
+  --background-hover: var(--syncro-surface-muted);
+  --border-color: var(--syncro-green-light);
+  --border-width: 1px;
+  --color: var(--syncro-green-dark);
+  --box-shadow: none;
 }
 
 .logout-button {
-  margin: 10px 0 0;
-  font-size: 13px;
+  align-self: flex-start;
+  min-height: 34px;
+  margin: 12px 0 0;
+  --background: #fff5f5;
+  --background-hover: #fee2e2;
+  --border-color: #fecaca;
+  --border-radius: 8px;
+  --color: #b42318;
+  --box-shadow: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .loading-state {
@@ -239,7 +278,7 @@
     align-items: center;
     min-height: 50px;
     padding: 0 8px;
-    background: #16763a;
+    background: var(--syncro-green);
     color: #fff;
 
     ion-menu-button {
@@ -304,10 +343,16 @@
 
   .editor-actions {
     flex-direction: column-reverse;
+    align-items: stretch;
 
     ion-button {
       width: 100%;
-      margin: 0;
+      min-height: 38px;
     }
+  }
+
+  .logout-button {
+    width: 100%;
+    min-height: 34px;
   }
 }

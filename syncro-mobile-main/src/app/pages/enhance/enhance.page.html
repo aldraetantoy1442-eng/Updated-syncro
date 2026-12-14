@@ -1,4 +1,174 @@
-<ion-content class="page">
+<ion-content class="department-review-page" *ngIf="departmentMode">
+  <header class="department-review-header app-page-header">
+    <div class="top app-topbar">
+      <ion-button fill="clear" color="light" (click)="close()" aria-label="Back to organizations">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+      <span class="syncro-brand">Syncro</span>
+      <div class="header-spacer"></div>
+    </div>
+  </header>
+
+  <main class="department-review-container">
+    <div class="review-loading" *ngIf="loadingSubmission" role="status">
+      <ion-spinner name="crescent"></ion-spinner>
+      <span>Loading submission...</span>
+    </div>
+
+    <div class="review-load-error" *ngIf="!loadingSubmission && loadError" role="alert">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <span>{{ loadError }}</span>
+      <ion-button fill="outline" size="small" (click)="close()">Back to organizations</ion-button>
+    </div>
+
+    <ng-container *ngIf="!loadingSubmission && !loadError && post">
+      <div class="review-title-row">
+        <div>
+          <h1>{{ viewOnly ? 'Submission #' : 'Review submission #' }}{{ post.id }}</h1>
+          <p>Organization: <strong>{{ organizationName || 'Organization' }}</strong></p>
+        </div>
+        <ion-button
+          *ngIf="allowDepartmentActions"
+          fill="outline"
+          class="edit-caption-top"
+          (click)="isCaptionEditorOpen = !isCaptionEditorOpen; captionDraft = enhancedText"
+        >
+          <ion-icon name="create-outline" slot="start"></ion-icon>
+          {{ isCaptionEditorOpen ? 'Cancel edit' : 'Evaluate & edit' }}
+        </ion-button>
+      </div>
+
+      <section class="submission-summary" aria-label="Submission details">
+        <div>
+          <span>Submitted at</span>
+          <strong>{{ (post.submitted_at || post.created_at) ? ((post.submitted_at || post.created_at) | date:'MMM d, y • h:mm a') : 'Unavailable' }}</strong>
+        </div>
+        <div>
+          <span>Desired post date</span>
+          <strong>{{ post.desired_post_at ? (post.desired_post_at | date:'MMM d, y • h:mm a') : 'Immediate / Not specified' }}</strong>
+        </div>
+      </section>
+
+      <div class="department-review-grid">
+        <div class="review-content-column">
+          <section class="review-panel">
+            <header class="review-panel-header">
+              <h2>Submission content</h2>
+              <ion-badge color="light">Social media post</ion-badge>
+            </header>
+            <div class="review-panel-body">
+              <span class="content-eyebrow">Original social media post</span>
+              <p class="submission-copy">{{ post.original_caption || 'No caption provided.' }}</p>
+              <ng-container *ngIf="post.enhanced_caption">
+                <span class="content-eyebrow enhanced-eyebrow">Facebook posting caption</span>
+                <p class="submission-copy enhanced-copy">{{ post.enhanced_caption }}</p>
+              </ng-container>
+              <p class="no-draft" *ngIf="!post.enhanced_caption">No review draft yet.</p>
+            </div>
+          </section>
+
+          <section class="review-panel caption-editor-panel" *ngIf="isCaptionEditorOpen && allowDepartmentActions">
+            <header class="review-panel-header">
+              <h2>Evaluate &amp; edit caption</h2>
+            </header>
+            <div class="review-panel-body">
+              <ion-textarea
+                [(ngModel)]="captionDraft"
+                auto-grow="true"
+                placeholder="Edit the Facebook posting caption..."
+              ></ion-textarea>
+              <ion-button class="save-caption-action" (click)="saveCaptionEdit()" [disabled]="isSubmitting">
+                <ion-icon name="save-outline" slot="start"></ion-icon>
+                {{ isSubmitting ? 'Saving...' : 'Save caption' }}
+              </ion-button>
+            </div>
+          </section>
+
+          <details class="mobile-review-details preview-details">
+            <summary>
+              <span>Facebook Page preview</span>
+              <span class="details-hint">Preview only</span>
+            </summary>
+            <section class="facebook-preview">
+              <div class="facebook-profile">
+                <div class="facebook-avatar">{{ (organizationName || 'O').charAt(0) | uppercase }}</div>
+                <div>
+                  <strong>{{ organizationName || 'Organization' }}</strong>
+                  <span>Facebook Page · Preview</span>
+                </div>
+              </div>
+              <p class="facebook-copy">{{ post.enhanced_caption || post.original_caption || 'No caption provided.' }}</p>
+            </section>
+          </details>
+
+          <details class="mobile-review-details updates-details">
+            <summary>Review team updates</summary>
+            <section class="review-panel updates-panel">
+              <div class="updates-content">
+                <div class="update-item">
+                  <strong>Submission received</strong>
+                  <time>{{ (post.submitted_at || post.created_at) ? ((post.submitted_at || post.created_at) | date:'MMM d, y • h:mm a') : 'Time unavailable' }}</time>
+                  <p>{{ getDepartmentStatusLabel() }}</p>
+                </div>
+                <div class="update-item" *ngIf="post.reviewed_at">
+                  <strong>Department review updated</strong>
+                  <time>{{ post.reviewed_at | date:'MMM d, y • h:mm a' }}</time>
+                  <p>{{ getDepartmentStatusLabel() }}</p>
+                </div>
+                <p class="no-draft" *ngIf="!post.reviewed_at">No department review updates yet.</p>
+              </div>
+            </section>
+          </details>
+        </div>
+
+        <aside class="workflow-panel">
+          <header class="review-panel-header">
+            <h2>Review workflow</h2>
+          </header>
+          <div class="workflow-content">
+            <p class="current-status">
+              Current:
+              <ion-badge [color]="getDepartmentStatus() === 'approved' || getDepartmentStatus() === 'completed' ? 'success' : getDepartmentStatus() === 'rejected' ? 'danger' : 'warning'">
+                {{ getDepartmentStatusLabel() }}
+              </ion-badge>
+            </p>
+            <p class="workflow-help" *ngIf="allowDepartmentActions">Add feedback if needed, then choose an action.</p>
+
+            <div class="inline-revision" *ngIf="isRevisionModalOpen && allowDepartmentActions">
+              <label for="department-revision-instructions">Revision instructions</label>
+              <ion-textarea
+                id="department-revision-instructions"
+                [(ngModel)]="revisionInstructions"
+                auto-grow="true"
+                placeholder="Explain what changes are needed..."
+              ></ion-textarea>
+              <div class="revision-actions">
+                <ion-button fill="outline" (click)="cancelRevisionModal()" [disabled]="isSubmitting">Cancel</ion-button>
+                <ion-button class="request-revision-action" (click)="requestRevision()" [disabled]="isSubmitting">
+                  {{ isSubmitting ? 'Sending...' : 'Request revision' }}
+                </ion-button>
+              </div>
+            </div>
+
+            <div class="workflow-actions" *ngIf="allowDepartmentActions && !isRevisionModalOpen">
+              <ion-button fill="outline" class="approve-post-action" (click)="submitDepartmentDecision('approved')" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Saving...' : 'Approve post' }}
+              </ion-button>
+              <ion-button fill="outline" class="revision-post-action" (click)="openRevisionModal()" [disabled]="isSubmitting">
+                Request revision
+              </ion-button>
+              <ion-button fill="outline" class="reject-post-action" (click)="submitDepartmentDecision('rejected')" [disabled]="isSubmitting">
+                Reject post
+              </ion-button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </ng-container>
+  </main>
+</ion-content>
+
+<ion-content class="page" *ngIf="!departmentMode">
 
   <!-- HEADER -->
   <div class="header app-page-header">

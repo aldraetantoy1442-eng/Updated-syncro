@@ -227,15 +227,16 @@
 
   </div>
 
-  <!-- VIEW BUTTON -->
-  <div
-    class="eye-btn"
-  >
-
-    <ion-icon
-      name="arrow-forward-outline"
-    ></ion-icon>
-
+  <div class="view-action-row">
+    <button
+      type="button"
+      class="view-action"
+      aria-label="View submission details"
+      (click)="viewSubmissionDetails(post); $event.stopPropagation()"
+    >
+      <ion-icon name="eye-outline" aria-hidden="true"></ion-icon>
+      View
+    </button>
   </div>
 
 </div>

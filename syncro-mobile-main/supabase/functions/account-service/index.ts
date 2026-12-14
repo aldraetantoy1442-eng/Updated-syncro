@@ -10,6 +10,8 @@ const corsHeaders = {
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const tokenSecret = Deno.env.get("AUTH_TOKEN_SECRET")!;
+const accountProofBucket = "account-request-proofs";
+const legacyAccountProofBucket = Deno.env.get("SyncroSUPABASE_BUCKET")?.trim() || "SyncroStorage";
 const supabase = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -104,26 +106,87 @@ function publicUser(user: Record<string, any>) {
   };
 }
 
+async function removeUnusedAccountProof(path: string) {
+  const bucket = path.startsWith("registration/") ? legacyAccountProofBucket : accountProofBucket;
+  const { error } = await supabase.storage.from(bucket).remove([path]);
+  if (error) console.error("Could not remove unused account proof:", error);
+}
+
 async function handleAction(action: string, body: Record<string, any>, request: Request) {
+  if (action === "createAccountProofUpload") {
+    const contentType = String(body.content_type || "").toLowerCase();
+    const size = Number(body.size);
+    const extensions: Record<string, string> = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+    };
+    const extension = extensions[contentType];
+    if (!extension) return jsonResponse({ error: "invalid_proof_document_type" }, 400);
+    if (!Number.isInteger(size) || size <= 0 || size > 5 * 1024 * 1024) {
+      return jsonResponse({ error: "invalid_proof_document_size" }, 400);
+    }
+
+    const path = `registration/${crypto.randomUUID()}.${extension}`;
+    const { data, error } = await supabase.storage
+      .from(legacyAccountProofBucket)
+      .createSignedUploadUrl(path, { upsert: false });
+    if (error) throw error;
+    if (!data?.token) throw new Error("Could not create a signed account proof upload.");
+    return jsonResponse({ path, token: data.token }, 201);
+  }
+
   if (action === "requestAccount") {
     const name = String(body.name || "").trim();
     const username = String(body.username || "").trim().toLowerCase();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
     const departmentId = Number(body.department_id);
+    const proofPath = String(body.proof_document_path || "");
+    const isLegacyProof = /^registration\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(proofPath);
+    const isPrivateProof = /^pending\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(proofPath);
+    const validProofPath = isLegacyProof || isPrivateProof;
+    const proofBucket = isLegacyProof ? legacyAccountProofBucket : accountProofBucket;
+    const proofFolder = isLegacyProof ? "registration" : "pending";
+    const cleanupProof = async () => {
+      if (validProofPath) await removeUnusedAccountProof(proofPath);
+    };
     if (!name || !username || !email || !password || !Number.isInteger(departmentId)) {
+      await cleanupProof();
       return jsonResponse({ error: "all_fields_required" }, 400);
     }
-    if (!/^[a-z0-9._-]{3,30}$/.test(username)) return jsonResponse({ error: "invalid_username" }, 400);
-    if (password.length < 6) return jsonResponse({ error: "password_too_short" }, 400);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonResponse({ error: "invalid_email" }, 400);
+    if (!validProofPath) return jsonResponse({ error: "proof_document_required" }, 400);
+    if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
+      await cleanupProof();
+      return jsonResponse({ error: "invalid_username" }, 400);
+    }
+    if (password.length < 6) {
+      await cleanupProof();
+      return jsonResponse({ error: "password_too_short" }, 400);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      await cleanupProof();
+      return jsonResponse({ error: "invalid_email" }, 400);
+    }
+
+    const proofFileName = proofPath.slice(`${proofFolder}/`.length);
+    const { data: proofFiles, error: proofFilesError } = await supabase.storage
+      .from(proofBucket)
+      .list(proofFolder, { search: proofFileName, limit: 1 });
+    if (proofFilesError) throw proofFilesError;
+    if (!proofFiles?.some((file) => file.name === proofFileName)) {
+      return jsonResponse({ error: "proof_document_required" }, 400);
+    }
 
     const { data: department, error: departmentError } = await supabase
       .from("departments")
       .select("id")
       .eq("id", departmentId)
       .maybeSingle();
-    if (departmentError || !department) return jsonResponse({ error: "invalid_department" }, 400);
+    if (departmentError || !department) {
+      await cleanupProof();
+      return jsonResponse({ error: "invalid_department" }, 400);
+    }
 
     const { data, error } = await supabase.from("users").insert({
       name: username,
@@ -133,11 +196,20 @@ async function handleAction(action: string, body: Record<string, any>, request: 
       password: await bcrypt.hash(password, 12),
       role: "org",
       department_id: departmentId,
+      ...(isLegacyProof
+        ? { verification_document_path: proofPath, verification_document_disk: "supabase" }
+        : { proof_document_path: proofPath }),
       account_status: "pending",
       is_approved: false,
     }).select("id").single();
-    if (error?.code === "23505") return jsonResponse({ error: "email_or_username_exists" }, 409);
-    if (error) throw error;
+    if (error?.code === "23505") {
+      await cleanupProof();
+      return jsonResponse({ error: "email_or_username_exists" }, 409);
+    }
+    if (error) {
+      await cleanupProof();
+      throw error;
+    }
     return jsonResponse({ requestId: data.id }, 201);
   }
 
@@ -166,11 +238,33 @@ async function handleAction(action: string, body: Record<string, any>, request: 
     if (!token || !["ADMIN", "SUPER_ADMIN"].includes(token.role)) return jsonResponse({ error: "admin_required" }, 403);
     if (action === "getAccountRequests") {
       const { data, error } = await supabase.from("users")
-        .select("id,name,profile_name,username,email,department_id,account_status,created_at")
+        .select("id,name,profile_name,username,email,department_id,account_status,created_at,proof_document_path,verification_document_path,verification_document_disk")
         .eq("account_status", "pending")
         .order("created_at", { ascending: true });
       if (error) throw error;
-      return jsonResponse({ requests: data });
+      const requests = await Promise.all((data || []).map(async (accountRequest) => {
+        const {
+          proof_document_path: proofPath,
+          verification_document_path: legacyProofPath,
+          verification_document_disk: legacyProofDisk,
+          ...requestData
+        } = accountRequest;
+        const bucket = proofPath
+          ? accountProofBucket
+          : legacyProofDisk === "supabase" && legacyProofPath?.startsWith("registration/")
+            ? legacyAccountProofBucket
+            : null;
+        const path = proofPath || (bucket ? legacyProofPath : null);
+        if (!bucket || !path) return { ...requestData, proof_document_url: null };
+
+        const { data: signedProof, error: signedProofError } = await supabase.storage
+          .from(bucket)
+          .createSignedUrl(path, 15 * 60);
+        if (signedProofError) throw signedProofError;
+        if (!signedProof) throw new Error("Could not create a signed account proof link.");
+        return { ...requestData, proof_document_url: signedProof.signedUrl };
+      }));
+      return jsonResponse({ requests });
     }
     const userId = body.userId;
     if (!userId) return jsonResponse({ error: "user_id_required" }, 400);

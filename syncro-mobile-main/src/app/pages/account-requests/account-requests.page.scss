@@ -31,6 +31,15 @@
   overflow-wrap: anywhere;
 }
 
+.proof-link {
+  display: inline-block;
+  margin: 6px 0;
+  color: var(--syncro-green);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .request-actions {
   display: flex;
   align-items: center;

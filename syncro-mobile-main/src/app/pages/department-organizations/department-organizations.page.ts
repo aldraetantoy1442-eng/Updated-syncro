@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Router } from '@angular/router';
 import { SupabaseService } from '../../services/supabase';
-import { EnhancePage } from '../enhance/enhance.page';
 
 interface DepartmentOrganization {
   id: string | number;
@@ -31,13 +30,14 @@ interface DepartmentSubmission {
 })
 export class DepartmentOrganizationsPage {
   organizations: DepartmentOrganization[] = [];
+  expandedOrganizationIds = new Set<string | number>();
   searchQuery = '';
   loading = false;
   error = '';
 
   constructor(
     private supabaseService: SupabaseService,
-    private modalCtrl: ModalController
+    private router: Router
   ) {}
 
   ionViewWillEnter() {
@@ -76,6 +76,20 @@ export class DepartmentOrganizationsPage {
 
   organizationName(organization: DepartmentOrganization): string {
     return organization.profile_name || organization.name || organization.username || 'Unnamed organization';
+  }
+
+  isOrganizationExpanded(organization: DepartmentOrganization): boolean {
+    return this.expandedOrganizationIds.has(organization.id);
+  }
+
+  toggleOrganizationSubmissions(organization: DepartmentOrganization) {
+    const expandedIds = new Set(this.expandedOrganizationIds);
+    if (expandedIds.has(organization.id)) {
+      expandedIds.delete(organization.id);
+    } else {
+      expandedIds.add(organization.id);
+    }
+    this.expandedOrganizationIds = expandedIds;
   }
 
   submissionStatus(submission: DepartmentSubmission): string {
@@ -128,17 +142,12 @@ export class DepartmentOrganizationsPage {
     submission: DepartmentSubmission,
     viewOnly: boolean
   ) {
-    const modal = await this.modalCtrl.create({
-      component: EnhancePage,
-      componentProps: {
+    await this.router.navigate(['/department/submissions', submission.id], {
+      state: {
         post: submission,
-        departmentMode: true,
         viewOnly,
         organizationName: this.organizationName(organization)
       }
     });
-    await modal.present();
-    const { data } = await modal.onDidDismiss();
-    if (data?.refreshed) await this.loadOrganizations();
   }
 }

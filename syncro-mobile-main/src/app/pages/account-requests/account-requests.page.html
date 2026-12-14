@@ -33,6 +33,13 @@
         <p>{{ request.email }}</p>
         <p *ngIf="request.username">Username: {{ request.username }}</p>
         <p>{{ request.departmentName }}</p>
+        <a
+          *ngIf="request.proof_document_url"
+          class="proof-link"
+          [href]="request.proof_document_url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >View school affiliation proof</a>
         <time *ngIf="request.created_at">Requested {{ request.created_at | date:'mediumDate' }}</time>
       </div>
       <div class="request-actions">

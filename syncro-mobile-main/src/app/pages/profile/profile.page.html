@@ -79,18 +79,18 @@
         <p class="save-error" *ngIf="saveError" role="alert">{{ saveError }}</p>
 
         <div class="editor-actions">
-          <ion-button fill="outline" color="medium" (click)="changePassword()">
+          <ion-button class="change-password-button" fill="outline" (click)="changePassword()">
             <ion-icon name="key-outline" slot="start"></ion-icon>
             Change password
           </ion-button>
-          <ion-button color="success" (click)="saveProfile()" [disabled]="isSaving">
+          <ion-button class="save-button" (click)="saveProfile()" [disabled]="isSaving">
             <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
             <ion-icon *ngIf="!isSaving" name="checkmark-outline" slot="start"></ion-icon>
             {{ isSaving ? 'Saving...' : 'Save changes' }}
           </ion-button>
         </div>
 
-        <ion-button class="logout-button" fill="clear" color="danger" (click)="logout()">
+        <ion-button class="logout-button" fill="outline" color="danger" (click)="logout()">
           <ion-icon name="log-out-outline" slot="start"></ion-icon>
           Log out
         </ion-button>

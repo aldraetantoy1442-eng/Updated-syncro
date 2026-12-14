@@ -56,14 +56,34 @@
   white-space: nowrap;
 }
 
+.syncro-brand::before,
+.sidebar-brand::before {
+  content: "";
+  display: block;
+  flex: 0 0 auto;
+  width: 1.15em;
+  height: 1.15em;
+  background: url("/assets/syncro-logo.png") center / contain no-repeat;
+}
+
+.sidebar-brand::before {
+  width: 20px;
+  height: 20px;
+}
+
 .syncro-brand ion-icon {
   flex: 0 0 auto;
   color: inherit;
   font-size: 1.15em;
 }
 
+.syncro-brand ion-icon[name="sync-outline"],
+.sidebar-brand ion-icon[name="sync-outline"] {
+  display: none;
+}
+
 ion-content:not(.organization-dashboard) {
-  --background: #f5f7fb;
+  --background: var(--syncro-surface);
   --ion-font-family: var(--syncro-font-family);
   font-family: var(--syncro-font-family);
 }
@@ -89,9 +109,9 @@ ion-header.app-page-header {
   box-sizing: border-box;
   min-height: 72px;
   padding: 12px 20px;
-  background: linear-gradient(135deg, var(--syncro-green-dark), var(--syncro-green));
+  background: linear-gradient(135deg, var(--syncro-green), var(--syncro-green-dark));
   color: #ffffff;
-  box-shadow: 0 8px 22px rgba(21, 128, 61, 0.16);
+  box-shadow: 0 8px 22px rgba(var(--syncro-green-rgb), 0.16);
 }
 
 ion-content .app-topbar,
@@ -171,6 +191,8 @@ ion-header.app-page-header ion-button {
 }
 
 ion-content:not(.organization-dashboard) ion-tab-button {
+  --color: var(--syncro-muted);
+  --color-selected: var(--syncro-green);
   font-family: var(--syncro-font-family);
   font-size: 0.75rem;
   font-weight: 600;
@@ -188,7 +210,7 @@ ion-modal.caption-editor-overlay::part(content) {
 }
 
 .caption-editor-header ion-toolbar {
-  --background: linear-gradient(135deg, var(--syncro-green-dark), var(--syncro-green));
+  --background: linear-gradient(135deg, var(--syncro-green), var(--syncro-green-dark));
   --color: #ffffff;
   --min-height: 64px;
 }
@@ -201,7 +223,7 @@ ion-modal.caption-editor-overlay::part(content) {
 }
 
 .caption-editor-modal {
-  --background: #f9fafb;
+  --background: var(--syncro-surface);
 }
 
 .caption-editor-modal .container {
@@ -259,7 +281,7 @@ ion-modal.revision-request-overlay::part(content) {
 }
 
 .revision-modal-header ion-toolbar {
-  --background: linear-gradient(135deg, var(--syncro-green-dark), var(--syncro-green));
+  --background: linear-gradient(135deg, var(--syncro-green), var(--syncro-green-dark));
   --color: #ffffff;
   --min-height: 64px;
 }
@@ -333,7 +355,7 @@ ion-modal.revision-request-overlay::part(content) {
 }
 
 .revision-cancel-action {
-  --border-color: #3c9b76;
+  --border-color: var(--syncro-green-light);
   --color: #ffffff;
 }
 

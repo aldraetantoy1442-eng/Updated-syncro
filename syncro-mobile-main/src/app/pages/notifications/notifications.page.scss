@@ -1,5 +1,5 @@
 ion-content {
-  --background: #f5f7fb;
+  --background: var(--syncro-surface);
 }
 
 /*c
@@ -54,7 +54,7 @@ ion-content {
 }
 
 .notif-card.clickable:focus-visible {
-  outline: 2px solid var(--syncro-green, #15803d);
+  outline: 2px solid var(--syncro-green);
   outline-offset: 2px;
 }
 
@@ -66,13 +66,13 @@ ion-content {
   border-radius: 14px;
 
   background:
-    rgba(21,128,61,0.12);
+    rgba(var(--syncro-green-rgb), 0.12);
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  color: #15803d;
+  color: var(--syncro-green);
 
   font-size: 22px;
 

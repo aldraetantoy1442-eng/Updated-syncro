@@ -62,6 +62,16 @@ const routes: Routes = [
     loadChildren: () => import('./pages/department-organizations/department-organizations.module').then(m => m.DepartmentOrganizationsPageModule),
     canActivate: [DepartmentGuard]
   },
+  {
+    path: 'department/calendar',
+    loadChildren: () => import('./pages/department-calendar/department-calendar.module').then(m => m.DepartmentCalendarPageModule),
+    canActivate: [DepartmentGuard]
+  },
+  {
+    path: 'department/submissions',
+    loadChildren: () => import('./pages/enhance/enhance.module').then(m => m.EnhancePageModule),
+    canActivate: [DepartmentGuard]
+  },
 
   {
     path: 'submission-details',
